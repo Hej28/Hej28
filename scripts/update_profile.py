@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from build_workshop import build
 from workshop.project_activity import refresh_catalog
 from workshop.public_activity import public_calendar
+from workshop.visibility import public_metrics
 from wakatime_stats import load_weekly
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,8 +123,8 @@ def weekly_metrics(now,credential=None):
     details={key:weekly[key] for key in ('total','project_count','editors','categories') if key in weekly}
     has_activity=rows or details.get('editors') or details.get('categories') or details.get('project_count') or details.get('total') not in (None,'0 mins')
     state='updating' if weekly.get('is_up_to_date') is False else 'ready' if has_activity else 'empty'
-    return dict(weekly=[dict(name=r['name'],time=r['text'],pct=r['percent']) for r in rows],
-                weekly_state=state,weekly_details=details)
+    return public_metrics(dict(weekly=[dict(name=r['name'],time=r['text'],pct=r['percent']) for r in rows],
+                               weekly_state=state,weekly_details=details))
 
 def refresh():
     now=datetime.now(ZoneInfo('Asia/Shanghai'))
@@ -173,7 +174,7 @@ def refresh():
         data['projects_source']='saved'
         print(f'projects: retained last observation ({type(exc).__name__})')
     data['observed']=observed
-    SNAPSHOT.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    SNAPSHOT.write_text(json.dumps(public_metrics(data),ensure_ascii=False,indent=2)+'\n')
     build()
 
 if __name__=='__main__':

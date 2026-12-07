@@ -139,7 +139,7 @@ class Workshop:
     def snapshot(self):
         with self.lock:
             if self.bundle and time.monotonic()<self.next_check:
-                return self.bundle,self.data,self.projects
+                return self.bundle,self.data,self.bundle['projects']
             now=datetime.now(ZoneInfo('Asia/Shanghai'))
             data=dict(self.data)
             states=dict(weekly='saved',account='saved',calendar='saved',projects='saved')
@@ -182,7 +182,7 @@ class Workshop:
             self.data=data
             self.bundle=live_payload(data,self.projects,states=states)
             self.next_check=time.monotonic()+55
-            return self.bundle,self.data,self.projects
+            return self.bundle,self.data,self.bundle['projects']
 
 
 class Handler(BaseHTTPRequestHandler):

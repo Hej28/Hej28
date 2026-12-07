@@ -28,6 +28,20 @@ async function checkLayout(page, width) {
     }
     const charmed=[...document.querySelectorAll('.hero')].find(el=>el.getBoundingClientRect().width>0);
     if (charmed?.querySelectorAll('.wall-swing').length!==3) issues.add('Expected three hanging letters');
+    if (charmed.getBoundingClientRect().height<=document.querySelector('.project-frame').getBoundingClientRect().height) issues.add('The tool wall should be larger than the project card');
+    if (Array.from(charmed.querySelectorAll('.tool-badge title'),el=>el.textContent).join(',')!=='Python,Java') issues.add('Missing language badges');
+    const board=document.querySelector('.pacman '+(innerWidth<=700?'.small':'.wide')+' svg');
+    const box=el=>el.getBoundingClientRect(),unit=box(board).width/board.viewBox.baseVal.width;
+    const summary=box(board.querySelector('.pm-summary')),title=box(board.querySelector('.pm-title'));
+    const grid=box(board.querySelector('.calendar-grid'));
+    const divider=board.querySelector('.pm-divider');
+    if (divider) {
+      const rule=box(divider),total=box(board.querySelector('.pm-total')),word=box(board.querySelector('.pm-unit'));
+      if (word.top-total.bottom<6*unit || rule.left-summary.right<12*unit) issues.add('Pac-Man summary is crowded');
+      for (const day of board.querySelectorAll('.pm-weekday')) {
+        if (box(day).left-rule.right<10*unit || grid.left-box(day).right<6*unit) issues.add('Weekday gutter is too narrow');
+      }
+    } else if (summary.top-title.bottom<5*unit || grid.top-summary.bottom<8*unit) issues.add('Mobile calendar header overlaps the grid');
     for (const element of document.querySelectorAll('.metric li,.metric h2,.section-heading')) {
       if (element.scrollWidth > element.clientWidth + 2) issues.add('A card or heading clips text');
     }
@@ -38,6 +52,13 @@ async function checkLayout(page, width) {
 
 async function checkRefresh(page) {
   const entries=page.locator('.project-entry');
+  await page.evaluate(sample=>{
+    sample.cards[0][1].push(['Activity types',''],['AI Coding','1 hr'],['Codex Vscode','20 mins']);
+    sample.projects.push({full_name:'example/Codex-CLI',last_edited_at:'2099-01-01T00:00:00Z'});
+    applyBundle(sample);
+  },bundle);
+  assert.equal(await page.getByText('Codex Vscode',{exact:true}).count(),0);
+  assert.equal(await page.getByText('AI Coding',{exact:true}).count(),0);
   assert.equal(await entries.count(),bundle.projects.length);
   assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.name)),bundle.projects.map(p=>p.full_name));
   await entries.last().click();

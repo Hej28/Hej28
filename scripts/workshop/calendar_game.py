@@ -27,9 +27,11 @@ def game(calendar,mobile=False):
     first=begin-timedelta(days=(begin.weekday()+1)%7)
     weeks=(end-first).days//7+1
     w=400 if mobile else 852
-    summary_x=24
-    y0=59 if mobile else 32
-    left=42 if mobile else 242
+    summary_x=20
+    divider_x=184
+    y0=84 if mobile else 32
+    # The weekday gutter belongs to the grid. Leave room for a full weekday on its left.
+    left=43 if mobile else divider_x+62
     step=min(23 if mobile else 23.5, (w-left-14)/weeks)
     # Each week occupies one column, with Sunday on the top row.
     x0=left+(w-left-14-weeks*step)/2
@@ -44,15 +46,16 @@ def game(calendar,mobile=False):
         return x0+(x+.5)*step,y0+y*step
     target={cell(day): (day,num) for day,num in active.items()}
     body=rect(0,0,w,h,'surface')+rect(0,0,w,2,'violet')
-    body+=pixels('PAC-MAN',20,15 if mobile else 24,2.4 if mobile else 2.8,'gold')
+    body+=group(pixels('PAC-MAN',summary_x,15 if mobile else 24,2.4 if mobile else 2.8,'gold'),attrs='class="pm-title"')
     total=sum(active.values())
     if mobile:
-        body+=label(f'{quantity(total,"contribution")} · {quantity(len(active),"active day")}',w-14,32,13,'muted','text-anchor="end"')
+        body+=label(f'{quantity(total,"contribution")} · {quantity(len(active),"active day")}',summary_x,55,14,'muted','class="pm-summary"')
     else:
-        size=min(5.2,84/(6*len(str(total))))
-        body+=pixels(str(total),summary_x,76,size,'ink')
-        body+=label('contribution' if total==1 else 'contributions',summary_x+len(str(total))*6*size+8,109,16,'muted')
-        body+=label(quantity(len(active),'active day'),summary_x,139,16,'muted')+rect(214,24,1,h-48,'line')
+        size=min(5.8,(divider_x-summary_x-20)/(6*len(str(total))))
+        stats=group(pixels(str(total),summary_x,73,size,'ink'),attrs='class="pm-total"')
+        stats+=label('contribution' if total==1 else 'contributions',summary_x,142,16,'muted','class="pm-unit"')
+        stats+=label(quantity(len(active),'active day'),summary_x,180,16,'muted','class="pm-active"')
+        body+=group(stats,attrs='class="pm-summary"')+rect(divider_x,24,1,h-48,'line','class="pm-divider"')
     valid=set()
     squares=[]
     label_first_month=monthrange(begin.year,begin.month)[1]-begin.day>=11
@@ -67,7 +70,7 @@ def game(calendar,mobile=False):
             body+=label(MONTHS[day.month-1],left_edge,round(month_y,2),13,'muted')
     body+=group(''.join(squares),attrs=f'class="calendar-grid" stroke="{color("grid")}" aria-hidden="true"')
     for row,word in ((1,'Mon'),(3,'Wed'),(5,'Fri')):
-        body+=label(word,x0-6,position((0,row))[1]+4,12,'muted','text-anchor="end"')
+        body+=label(word,x0-10,position((0,row))[1]+4,12,'muted','text-anchor="end" class="pm-weekday"')
     stamp=f'{begin:%Y.%m.%d} — {end:%Y.%m.%d}'
     body+=label(stamp,w/2 if mobile else x0+weeks*step/2,h-14,14,'ink','text-anchor="middle"')
     if not target: return w,h,body

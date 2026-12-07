@@ -67,6 +67,12 @@ function calendarSVG(markup) {
   return document.importNode(svg,true);
 }
 const lastFigures=new Map();
+function visibleCardRows(rows,index) {
+  const visible=rows.filter(([label])=>typeof label==='string' && publicLabel(label));
+  if (index!==0) return visible;
+  const isGroup=([name,value])=>value==='' && ['Languages','Editors','Activity types'].includes(name);
+  return visible.filter((row,i)=>!isGroup(row) || (i+1<visible.length && !isGroup(visible[i+1])));
+}
 function acceptObservation(section,value,bundle) {
   const status=bundle.states[section], date=Date.parse(bundle.observed?.[section])||0;
   const last=lastFigures.get(section);
@@ -83,6 +89,7 @@ function applyBundle(bundle) {
       !bundle.cards.every(c=>Array.isArray(c?.[1]) && c[1].every(r=>Array.isArray(r) && r.length===2)) ||
       !Array.isArray(bundle.activity?.values) || !bundle.activity.values.every(v=>Number.isFinite(v)&&v>=0&&v<=1) ||
       !bundle.states || bundle.games?.length!==2 || !bundle.calendarRevision) throw Error('Incomplete statistics');
+  bundle.cards=bundle.cards.map(([name,rows],i)=>[name,visibleCardRows(rows,i)]);
   bundle.cards[0]=acceptObservation('weekly',bundle.cards[0],bundle);
   [bundle.cards[1],bundle.cards[2]]=acceptObservation('account',bundle.cards.slice(1),bundle);
   [bundle.calendarRevision,bundle.games,bundle.activity]=acceptObservation('calendar',

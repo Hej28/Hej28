@@ -2,7 +2,6 @@
 import base64
 import json
 import os
-from datetime import date
 from hashlib import sha256
 import re
 from textwrap import wrap
@@ -10,9 +9,10 @@ from html import escape
 from pathlib import Path
 from workshop.art import THEMES, ENAMEL, GLYPHS, hero, color, group, label, line, path, pixels, rect
 
-from workshop.projects import MOTION, TITLES, display_project
+from workshop.projects import MOTION, TITLES, display_project, public_projects
 from workshop.project_activity import latest_projects
-from workshop.calendar_game import game, window_start
+from workshop.calendar_game import game
+from workshop.visibility import HIDDEN_LABEL_PATTERN, public_label, public_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'scripts/workshop'
@@ -128,6 +128,7 @@ def project_strip(projects,mobile):
     return w,h,'<style>'+''.join(rules)+'</style>'+body
 
 def get_cards(data):
+    data=public_metrics(data)
     week=[(r['name'],r['time']) for r in data['weekly']]
     details=data.get('weekly_details',{})
     if details and (week or data['weekly_state']=='ready'):
@@ -196,19 +197,16 @@ def html_metrics(data):
     chart=svg(1000,80,graph(data,1000,80),attrs='preserveAspectRatio="none" role="img" aria-label="Daily GitHub contributions"')
     return markup+f'<article class="metric activity" style="--accent:var(--mintText)"><h2>Activity</h2>{chart}<div class="axis"><span>{data["first"][5:]}</span><span>{data["last"][5:]}</span></div></article>'
 
-def calendar_revision(board):
-    end=board['to']
-    begin=max(board['from'],window_start(date.fromisoformat(end)).isoformat())
-    rendered={'from':begin,'to':end,'days':{d:n for d,n in board['days'].items() if begin<=d<=end and n>0}}
-    return sha256(json.dumps(rendered,sort_keys=True).encode()).hexdigest()[:20]
+def calendar_image(drawing):
+    return svg(*drawing,attrs='role="img" aria-label="Pac-Man contribution calendar"')
 
 def live_payload(data,projects,games=None,states=None):
     if games is None:
-        games=[svg(*game(data['calendar'],small),attrs='role="img" aria-label="Pac-Man contribution calendar"')
-               for small in (False,True)]
-    return dict(version=1,observed=data.get('observed',{}),projects=projects,cards=get_cards(data),
+        games=[calendar_image(game(data['calendar'],small)) for small in (False,True)]
+    revision=sha256('\n'.join(games).encode()).hexdigest()[:20]
+    return dict(version=1,observed=data.get('observed',{}),projects=public_projects(projects),cards=get_cards(data),
                 activity={'values':data['activity'],'first':data['first'],'last':data['last']},
-                calendarRevision=calendar_revision(data['calendar']),games=games,
+                calendarRevision=revision,games=games,
                 states=states or dict(account=data.get('account_source','published'),calendar=data.get('calendar_source','published'),
                                       projects=data.get('projects_source','published'),
                                       weekly=data.get('weekly_source','unavailable' if data['weekly_state']=='unavailable' else 'published')))
@@ -244,15 +242,15 @@ def live_base():
 
 def build():
     data=json.loads((OUT/'metrics.json').read_text())
-    catalog=latest_projects(json.loads((OUT/'projects.json').read_text()))
+    catalog=public_projects(latest_projects(json.loads((OUT/'projects.json').read_text())))
     projects=[display_project(repo) for repo in catalog]
     heroes=[]; games=[]
     for mobile in (False,True):
         suffix='-mobile' if mobile else ''
         artwork=hero(mobile)
         board=game(data['calendar'],mobile)
-        heroes.append(svg(*artwork,attrs='role="img" aria-label="Three gently swaying H, E and J keychains"'))
-        games.append(svg(*board,attrs='role="img" aria-label="Pac-Man eats pellets on days with GitHub contributions"'))
+        heroes.append(svg(*artwork,attrs='role="img" aria-label="H, E and J keychains, hand tools, and pixel Python and Java badges"'))
+        games.append(calendar_image(board))
         assets=[
             ('hero',artwork,"Hej's Workshop — HEJ / Saelin"),
             ('projects',project_strip(projects,mobile),'Recent projects by last edit'),
@@ -285,7 +283,7 @@ def build():
                        f'aria-pressed="{str(i==0).lower()}" style="--accent:var(--{tone})">'
                        f'<span>{i+1:02}</span><strong>{escape(p["title"])}</strong></button>')
     templates=''.join(f'<template data-project="{escape(slug,quote=True)}">{project_content(title,desc,art)}</template>'
-                      for slug,(title,desc,art) in TITLES.items())
+                      for slug,(title,desc,art) in TITLES.items() if public_label(title+' '+desc))
     update_readme(projects)
     def variables(mode):
         values=palette(mode)
@@ -301,7 +299,7 @@ def build():
     font=base64.b64encode((OUT/'type/Silkscreen-Regular.ttf').read_bytes()).decode()
     css=MOTION+(SRC/'preview.css').read_text().replace('{{FONT}}',font).replace('{{PALETTES}}',palettes)
     values=dict(CSS=css,LIVE_BASE=escape(live_base()),CALENDAR_REVISION=bundle['calendarRevision'],
-                LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text()+'\n'+(SRC/'live.js').read_text(),
+                LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text().replace('{{HIDDEN_LABEL_PATTERN}}',json.dumps(HIDDEN_LABEL_PATTERN))+'\n'+(SRC/'live.js').read_text(),
                 HERO_W=heroes[0],HERO_M=heroes[1],PAC_W=games[0],PAC_M=games[1],
                 FEATURED=card,DIRECTORY=''.join(entries),POSITION=f'{1 if projects else 0:02} / {len(projects):02}',
                 ART_TEMPLATES=templates,METRICS=html_metrics(data),

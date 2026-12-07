@@ -9,18 +9,24 @@ appearance.addEventListener('change', syncAppearance);
 systemDark.addEventListener('change', syncAppearance);
 syncAppearance();
 
+const hiddenLabel=new RegExp({{HIDDEN_LABEL_PATTERN}},'i');
+function publicLabel(name) {
+  const words=name.replace(/([A-Z])([A-Z][a-z])/g,'$1 $2').replace(/([a-z0-9])([A-Z])/g,'$1 $2');
+  return !(hiddenLabel.test(name) || hiddenLabel.test(words));
+}
+const artwork=new Map([...document.querySelectorAll('template[data-project]')].map(t=>[t.dataset.project,t]));
 const recentEdits = new Map();
 function noteEdit(fullName, date) {
   if (typeof fullName !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(fullName)) return;
   const time = Date.parse(date);
   if (!Number.isFinite(time)) return;
   const key = fullName.toLowerCase();
+  if (!publicLabel(artwork.get(key)?.content.querySelector('.caption')?.textContent || fullName)) return;
   if (!recentEdits.has(key) || recentEdits.get(key).time < time) recentEdits.set(key, {fullName, time});
 }
 const projectSection=document.querySelector('.projects');
 const directory=projectSection.querySelector('.directory');
 for (const entry of directory.children) noteEdit(entry.dataset.name,entry.dataset.edited);
-const artwork=new Map([...document.querySelectorAll('template[data-project]')].map(t=>[t.dataset.project,t]));
 const tones=['violet','aqua','gold','mintText','pink','peach'];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let ordered=[], current=0, timer;

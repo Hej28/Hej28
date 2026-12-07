@@ -2,7 +2,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/hero-mobile-dark.svg?v=6e0726453f59" />
   <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/hero-mobile.svg?v=4ebe0ad7c7e3" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/hero-dark.svg?v=0331a9d7f50c" />
-  <img src="assets/workshop/hero.svg?v=f6975adade3f" width="100%" alt="Hej’s Workshop — three keychains gently swinging from a cream enamel pegboard" />
+  <img src="assets/workshop/hero.svg?v=f6975adade3f" width="100%" alt="Hej’s Workshop — three swinging keychains, hand tools, and pixel Python and Java badges on a cream pegboard" />
 </picture>
 
 <!-- latest-project:start -->

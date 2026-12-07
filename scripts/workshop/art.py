@@ -8,13 +8,17 @@ THEMES = {
         "wall":"#30354c", "grid":"#414860", "hole":"#202538", "line":"#46516e",
         "ink":"#f1efff", "muted":"#b5bfd5", "edge":"#151927", "metal":"#bdc4cf",
         "shine":"#f2edff", "steel":"#6c7793", "a":"#bb9aff", "aSide":"#8161b4",
-        "b":"#76e7e9", "bSide":"#3d969c", "c":"#ff96c7", "cSide":"#b76291"},
+        "b":"#76e7e9", "bSide":"#3d969c", "c":"#ff96c7", "cSide":"#b76291",
+        "plaque":"#d5ece7", "plaqueInk":"#223c3e", "plaqueViolet":"#58486d",
+        "plaqueTeal":"#205f5b", "plaqueGold":"#735028", "plaqueRule":"#96b5b1"},
     "light": {
         "page":"#f2ede1", "surface":"#fff8e7", "plate":"#eee5ce", "panel":"#dedbc2",
         "wall":"#c9ccb3", "grid":"#bfc5ac", "hole":"#a0a78e", "line":"#a7aa93",
         "ink":"#263e42", "muted":"#51645d", "edge":"#38494b", "metal":"#a3af9d",
         "shine":"#fff6ce", "steel":"#738783", "a":"#84c0ab", "aSide":"#508f83",
-        "b":"#f39670", "bSide":"#bc6c51", "c":"#93b6e0", "cSide":"#6088ae"}
+        "b":"#f39670", "bSide":"#bc6c51", "c":"#93b6e0", "cSide":"#6088ae",
+        "plaque":"#fcf4df", "plaqueInk":"#302d3b", "plaqueViolet":"#684684",
+        "plaqueTeal":"#22686a", "plaqueGold":"#785019", "plaqueRule":"#bfb39b"}
 }
 
 # Five columns per glyph keep names crisp at every scale, including SVG image embeds.
@@ -150,12 +154,50 @@ def driver(x,y,r=-8,scale=1):
 def grille(x,y,count):
     return ''.join(rect(x+i*9,y,4,10,'hole')+rect(x+i*9,y+10,4,1,'steel') for i in range(count))
 
-# Both selected appearances use the same cream enamel pegboard and plate.
+def language_badge(language,x,y,scale):
+    frame='M3 0h20v2h3v21h-2v3H3v-2H0V3h3z'
+    pin=group(path(frame,'hole'),'translate(1 2)')+path(frame,'edge')
+    pin+=path('M3 2h20v2h1v17h-2v2H4v-2H2V4h1z','#334653')+rect(4,2,15,1,'#90a1a7')
+    if language=='Python':
+        snake='M7 1h6v1h2v5h-1v2H8v1H6v5H4v-1H2v-1H1V7h1V5h1V4h7V3H6V2h1z'
+        mark=path(snake,'#72b9e6')+rect(8,2,1.5,1.5,'#253544')
+        mark+=group(path(snake,'#ffda71')+rect(8,2,1.5,1.5,'#554936'),'translate(20 20) rotate(180)')
+        pin+=group(mark,'translate(3 3)')
+    else:
+        pin+=path('M13 2h2v2h-1v2h-3v2h1v2h-2V9H9V6h2V5h2z','#f58b67')
+        pin+=path('M17 5h2v2h-2v1h-2v2h-2V8h1V7h2V6h1z','#ffb380')
+        pin+=path('M5 11h13v1h3v1h1v3h-2v1h-3v2H9v-1H7v-2H6v-3H5z','#8fcbe4')
+        pin+=rect(8,12,8,2,'#334653')+rect(18,13,2,2,'#334653')
+        pin+=path('M4 19h3v1h11v-1h3v2h-3v1H7v-1H4z','#c4e4f0')
+    return group('<title>'+language+'</title>'+pin,f'translate({x} {y}) scale({scale})',attrs='class="tool-badge"')
+
+def pliers():
+    jaws=path('M7 0h6v7l9 9 9-9V0h6v10L26 25H18L7 10z','edge')
+    jaws+=path('M10 3h2v6l9 10-3 2-8-11z','metal')+path('M34 3h1v7l-8 12-3-3 10-10z','steel')
+    handles=path('M17 21h7v9L13 57v8H6v-9l11-29zM24 21h4v6l11 30v8h-8v-7L21 30v-7z','edge')
+    handles+=path('M15 36h6l-10 23v3H8v-5zM25 36h5l7 22v4h-4v-5z','#d98468')
+    return jaws+handles+rect(18,20,10,9,'steel')+rect(20,22,5,4,'shine')
+
+def hex_keys():
+    keys=''
+    for i,height in enumerate((40,33,26)):
+        x=i*12
+        outline=f'M{x} 0h6v{height-6}h11v6H{x}z'
+        keys+=path(outline,'edge')+rect(x+1,2,3,height-4,'metal')+rect(x+3,height-5,12,3,'steel')
+    return keys+rect(0,10,32,7,'hole')+rect(1,11,30,3,'aSide')
+
+def socket_rail():
+    rack=rect(0,25,79,8,'edge')+rect(2,26,75,4,'steel')
+    for x,y,width in ((5,10,16),(29,6,18),(55,1,20)):
+        rack+=rect(x,y,width,26-y,'edge')+rect(x+2,y+2,width-4,23-y,'metal')
+        rack+=rect(x+3,y+3,width-6,5,'steel')+rect(x+5,y+4,width-10,3,'hole')
+        rack+=rect(x+3,y+10,3,13-y//2,'shine')
+    return rack
+
+# Both appearances use the same cream enamel pegboard.
 ENAMEL = {
     'boardLeft':'#eee2c5', 'boardMid':'#e4d5b4', 'boardRight':'#d6c7a6',
     'pegHighlight':'#f9efd6', 'pegInside':'#95866c', 'pegLip':'#756957',
-    'plaque':'#fcf4df', 'plaqueInk':'#302d3b', 'plaqueViolet':'#684684',
-    'plaqueTeal':'#22686a', 'plaqueGold':'#785019', 'plaqueRule':'#bfb39b',
 }
 
 BIO_ROWS = (
@@ -169,17 +211,22 @@ def nameplate(x,y,w,h,mobile):
     panel=rect(4,5,w,h,'hole')+rect(0,0,w,h,'edge')+rect(3,3,w-6,h-6,'plaque')+rect(3,3,w-6,2,'steel')
     for sx in (8,w-18):
         for sy in (8,h-18): panel+=screw(sx,sy,.75)
-    left=25
-    panel+=pixels("HEJ'S",left,23,3.55,'plaqueViolet')+pixels('WORKSHOP',left+125,23,3.55,'plaqueInk')
-    panel+=pixels('HEJ / SAELIN',left,62,1.6,'plaqueTeal')+grille(w-75,63,5)+rect(left,87,w-2*left,1,'plaqueRule')
-    size=21 if mobile else 18
+    left=28
+    title_size=5.25 if mobile else 4.8
+    title_y=32 if mobile else 46
+    panel+=pixels("HEJ'S",left,title_y,title_size,'plaqueViolet')
+    panel+=pixels('WORKSHOP',left+6*6*title_size,title_y,title_size,'plaqueInk')
+    sub_y=91 if mobile else 111
+    panel+=pixels('HEJ / SAELIN',left,sub_y,2.15,'plaqueTeal')+grille(w-85,sub_y+2,5)
+    panel+=rect(left,sub_y+39,w-2*left,2,'plaqueRule')
+    first,spacing=(176,44) if mobile else (205,50)
     for i,words in enumerate(BIO_ROWS):
         ink=('plaqueInk','plaqueTeal','plaqueViolet','plaqueGold')[i]
-        panel+=label(words,left,125+i*(36 if mobile else 33),size,ink,'lang="zh-Hant" xml:lang="zh-Hant"')
-    return group(panel,f'translate({x} {y})')
+        panel+=label(words,left,first+i*spacing,24,ink,'lang="zh-Hant" xml:lang="zh-Hant"')
+    return group(panel,f'translate({x} {y})',attrs='class="bio-plaque"')
 
 def hero(mobile=False):
-    w,h=(564,550) if mobile else (1120,332)
+    w,h=(564,734) if mobile else (1120,504)
     uid='m' if mobile else 'w'
     gradient=f'<linearGradient id="wall-ink-{uid}"><stop stop-color="{color("boardLeft")}"/><stop offset=".48" stop-color="{color("boardMid")}"/><stop offset="1" stop-color="{color("boardRight")}"/></linearGradient>'
     holes=rect(2,3,5,5,'pegHighlight')+rect(2,2,5,4,'pegInside')+rect(2,2,4,1,'pegLip')
@@ -195,21 +242,30 @@ def hero(mobile=False):
     for i in range(13,w-12,8):
         board+=rect(i,h-21,1,6 if (i-13)%40==0 else 3,'hole')
     if mobile:
-        board+=nameplate(26,26,512,272,True)
-        railx,raily,railw=79,320,404
-        anchors=[(119,336,'a'),(279,336,'b'),(443,336,'c')]
-        board+=spanner(50,402,-14,.65)+driver(514,397,9,.64)
+        board+=nameplate(26,27,512,354,True)
+        railx,raily,railw=67,440,431
+        anchors=[(117,'a'),(297,'b'),(462,'c')]
+        charm_scale=1.09
+        board+=language_badge('Python',56,389,1.52)+language_badge('Java',111,389,1.52)
+        board+=group(hex_keys(),'translate(262 390) scale(.89)')+group(socket_rail(),'translate(383 397) scale(.92)')
+        board+=group(pliers(),'translate(232 692) rotate(-77) scale(.78)')
+        board+=spanner(67,674,-78,.72)+driver(491,678,77,.68)
     else:
-        board+=nameplate(33,24,483,268,False)
-        railx,raily,railw=552,59,442
-        anchors=[(612,75,'a'),(773,75,'b'),(937,75,'c')]
-        board+=spanner(1037,124,14,.94)+driver(1071,152,-9,.82)
-        board+=grille(552,271,7)
+        board+=nameplate(28,32,456,412,False)
+        railx,raily,railw=533,108,532
+        anchors=[(607,'a'),(812,'b'),(1002,'c')]
+        charm_scale=1.22
+        board+=language_badge('Python',537,37,2)+language_badge('Java',610,37,2)
+        board+=group(hex_keys(),'translate(770 37) scale(1.13)')+group(socket_rail(),'translate(930 50) scale(1.17)')
+        board+=group(pliers(),'translate(723 369) rotate(-16) scale(1.16)')
+        board+=spanner(878,411,-76,1.05)+driver(1052,406,75,.93)
+        board+=grille(578,405,7)
     board+=rect(railx+3,raily+5,railw,17,'hole')+rect(railx,raily,railw,16,'edge')+rect(railx+2,raily+2,railw-4,10,'steel')
     board+=rect(railx+3,raily+2,railw-6,2,'metal')+rect(railx+4,raily+8,railw-8,3,'panel')
     board+=screw(railx+6,raily+3,.65)+screw(railx+railw-15,raily+3,.65)
-    for name,(x,y,tone) in zip('HEJ',anchors):
-        board+=rect(x-17,raily+3,34,3,tone)+charm(name,x,y,tone)+hook(x,y)
+    for name,(x,tone) in zip('HEJ',anchors):
+        board+=rect(x-20,raily+3,40,3,tone)
+        board+=group(charm(name,0,0,tone)+hook(0,0),f'translate({x} {raily+16}) scale({charm_scale})')
     for x in (13,w-25):
         for y in (14,h-46):
             board+=screw(x,y,.85)

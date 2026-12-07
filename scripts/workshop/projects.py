@@ -1,5 +1,6 @@
 """Illustrations keyed by the canonical GitHub repository name."""
 from .art import campus_scene, group, label, line, path, pet_scene, pixels, rect, spark, sprite
+from .visibility import public_label
 
 MOTION = '''
 @keyframes pet-hop{0%,65%,100%{transform:translate(0,0)}76%{transform:translate(-5px,-9px)}87%{transform:translate(-2px,-3px)}}
@@ -162,7 +163,7 @@ def midnight_scene():
 
 # These entries supply artwork only. The activity feed selects and orders the projects.
 TITLES = {
-    'feion2/chess-bot_ai-homework': ('Chess Bot', 'A Godot chessboard with AI opponents and replayable games.', chess_scene),
+    'feion2/chess-bot_ai-homework': ('Chess Bot', 'Play and replay chess games on a Godot board.', chess_scene),
     'hej28/cybersecurity-little-warrior': ('Cybersecurity Little Warrior', 'A game about staying safe online.', shield_scene),
     'hej28/prescription-maker': ('Prescription Maker', 'A prescription workspace with live print previews.', print_scene),
     'hej28/hejs-prescription-maker': ('Hej’s Prescription Maker', 'A macOS simulator for prescriptions and outpatient charts.', rx_scene),
@@ -175,6 +176,14 @@ TITLES = {
     'hej28/nailong-university-domains': ('Nailong University','A directory of Nailong domains at universities worldwide.',campus_scene),
     'hej28/hej28': ('Hej28','My GitHub profile, built as a pixel-art workshop.',wall_scene),
 }
+
+
+def public_projects(records):
+    def visible(row):
+        name=row['full_name']
+        caption=TITLES.get(name.lower())
+        return public_label(' '.join(caption[:2]) if caption else name)
+    return [row for row in records if visible(row)]
 
 
 def display_project(repo):

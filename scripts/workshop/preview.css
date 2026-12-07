@@ -62,3 +62,9 @@ h2{font:26px/1.1 Silkscreen,monospace;letter-spacing:-1.3px;margin:0}
  .latest-project{border-left:0;border-top:1px solid var(--line)}.project-entry{font-size:12px;gap:6px;padding:4px}.project-entry span{font-size:10px}
  .project-position{font-size:11px}.latest-project .scene svg{height:140px}
 }
+@media(min-width:701px) and (max-width:810px){
+ .directory{grid-auto-rows:40px;max-height:250px}.latest-project .scene svg{height:128px}.latest-project .caption{padding:7px}
+}
+@media(max-width:360px){
+ .directory{grid-auto-rows:36px;max-height:118px}.latest-project .scene svg{height:120px}
+}

@@ -8,9 +8,31 @@ from urllib.error import HTTPError, URLError
 from build_workshop import get_cards,metrics_art
 from update_profile import weekly_metrics
 from wakatime_stats import load_weekly
+from workshop.projects import public_projects
+from workshop.visibility import public_label,public_metrics
 
 
 class WeeklyStatsTests(unittest.TestCase):
+    def test_private_labels_stay_out_of_saved_and_live_breakdowns(self):
+        old=dict(weekly=[dict(name='Mail',time='2 mins'),dict(name='AI Prompt',time='4 mins')],
+                 weekly_state='ready',stats=[],rank='C',languages=[],
+                 weekly_details=dict(total='6 mins',project_count=2,
+                     editors=[dict(name='Codex Vscode',text='4 mins'),dict(name='VS Code',text='2 mins')],
+                     categories=[dict(name='AI Coding',text='6 mins')]))
+        filtered=public_metrics(old)
+        self.assertEqual(filtered['weekly_details']['total'],'6 mins')
+        self.assertEqual(filtered['weekly_details']['project_count'],2)
+        self.assertEqual(filtered['weekly_details']['editors'],[{'name':'VS Code','text':'2 mins'}])
+        self.assertEqual(filtered['weekly_details']['categories'],[])
+        self.assertEqual(len(old['weekly_details']['editors']),2)
+        self.assertEqual(get_cards(old)[0][1],[
+            ('Tracked time','6 mins'),('Tracked projects','2'),('Languages',''),('Mail','2 mins'),
+            ('Editors',''),('VS Code','2 mins')])
+        for name in ['Codex CLI','GitHub Copilot','AICoding','ChatGPT','Claude Code','Cursor','人工智能编程']:
+            self.assertFalse(public_label(name),name)
+        names=['org/MyAIProject','Feion2/Chess-Bot_AI-Homework','org/EmailClient']
+        self.assertEqual([p['full_name'] for p in public_projects([{'full_name':n} for n in names])],names[1:])
+
     def test_every_language_and_separate_editor_breakdown_reach_the_card(self):
         languages=[{'name':f'Lang{i}','total_seconds':60*(i+1)} for i in range(9)]
         day={'languages':languages,'projects':[{'name':'hidden/example','total_seconds':60},
