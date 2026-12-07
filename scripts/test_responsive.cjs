@@ -16,44 +16,44 @@ const viewports = [
 async function checkLayout(page, width) {
   const errors = await page.evaluate(expectedWidth => {
     const issues = new Set();
-    const frame = document.querySelector('.projects-frame');
-    const directory = document.querySelector('.directory');
-    const initialHeight = frame.getBoundingClientRect().height;
     if (Math.abs(innerWidth - expectedWidth) > 1 || document.documentElement.scrollWidth > innerWidth + 1) {
       issues.add('The document overflows horizontally');
     }
-    for (const button of directory.querySelectorAll('.entry')) {
-      button.click();
-      const selected = button.getBoundingClientRect(), viewport = directory.getBoundingClientRect();
-      if (selected.top < viewport.top - 2 || selected.bottom > viewport.bottom + 2) issues.add('The active row is clipped');
-      const slide = frame.querySelector('.slide:not([hidden])');
-      const art = slide.querySelector('.scene').getBoundingClientRect();
-      const caption = slide.querySelector('.caption').getBoundingClientRect();
-      const border = frame.getBoundingClientRect();
-      if (art.bottom > caption.top + 2 || caption.bottom > border.bottom + 2) issues.add('The caption overlaps or escapes its frame');
-      if (Math.abs(border.height - initialHeight) > 2) issues.add('The slideshow moves the content below it');
+    const project=document.querySelector('.latest-project');
+    if (!project || document.querySelectorAll('.latest-project').length!==1) issues.add('Expected one latest project');
+    if (document.querySelector('.directory,#prev,#next,#play,.charm[role="button"]')) issues.add('Old interaction controls remain');
+    for (const part of project.querySelectorAll('.caption,.scene')) {
+      const box=part.getBoundingClientRect(), frame=project.getBoundingClientRect();
+      if (box.left<frame.left-1 || box.right>frame.right+1 || box.bottom>frame.bottom+1) issues.add('Project content leaves its card');
     }
+    const charmed=[...document.querySelectorAll('.hero')].find(el=>el.getBoundingClientRect().width>0);
+    if (charmed?.querySelectorAll('.wall-swing').length!==3) issues.add('Expected three hanging letters');
     for (const element of document.querySelectorAll('.metric li,.metric h2,.section-heading')) {
       if (element.scrollWidth > element.clientWidth + 2) issues.add('A card or heading clips text');
     }
-    directory.querySelector('.entry')?.click();
     return [...issues];
   }, width);
   assert.deepEqual(errors, []);
 }
 
-async function checkTouch(page, context) {
-  const directory = page.locator('.directory'), cdp = await context.newCDPSession(page);
-  await directory.scrollIntoViewIfNeeded();
-  const box = await directory.boundingBox();
-  const x = box.x + box.width / 2, y = box.y + box.height - 12;
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let distance = 18; distance <= Math.min(200, box.height - 16); distance += 18) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - distance }] });
-  }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  const selected = await directory.locator('[aria-pressed=true] span').innerText();
-  assert.ok(Number(selected) >= Math.min(3, bundle.projects.length), 'Touch drag stopped when capture transferred from text to the directory');
+async function checkRefresh(page) {
+  await page.evaluate(() => {
+    const date=new Date(Date.now()+86400000).toISOString();
+    noteEdit('example/chess-new-without-art',date);
+    renderLatestProject();
+  });
+  const latest=page.locator('.latest-project');
+  assert.equal(await latest.locator('h3').innerText(),'chess-new-without-art');
+  assert.equal(await latest.locator('.scene').count(),0,'Unillustrated repositories must not borrow another project’s art');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const swings=page.locator('.hero:visible .wall-swing');
+  const pose=()=>swings.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).transform));
+  const before=await pose();
+  await page.waitForTimeout(280);
+  const after=await pose();
+  assert.equal(after.length,3);assert.ok(after.every((v,i)=>v!==before[i]));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.deepEqual(await pose(),['none','none','none']);
 }
 
 async function run(engine, name) {
@@ -80,7 +80,7 @@ async function run(engine, name) {
           await page.waitForFunction(value => document.documentElement.dataset.theme === value, mode);
           await checkLayout(page, width);
         }
-        if (name === 'Chromium' && width === 390 && bundle.projects.length >= 3) await checkTouch(page, context);
+        if (width === 390 || width === 1440) await checkRefresh(page);
       } finally {
         await context.close();
       }

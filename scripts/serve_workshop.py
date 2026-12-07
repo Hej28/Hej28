@@ -146,14 +146,20 @@ class Workshop:
                 week=pool.submit(self.weekly,now)
                 catalog=pool.submit(self.catalog,now)
                 try:
+                    board=public_calendar(now.date())
+                    data.update(activity_fields(board))
+                    states['calendar']='live'
+                except RECOVERABLE as exc:
+                    print('GitHub calendar:',type(exc).__name__,flush=True)
+                try:
                     if self.token:
-                        data.update(authenticated_metrics(self.token,now))
+                        account=authenticated_metrics(self.token,now)
+                    elif states['calendar']=='live':
+                        account=metrics_from_account(board,*public_account(board,self.read,self.cache))
                     else:
-                        board=public_calendar(now.date())
-                        data.update(activity_fields(board))
-                        states['calendar']='live'
-                        data.update(metrics_from_account(board,*public_account(board,self.read,self.cache)))
-                    states.update(account='live',calendar='live')
+                        raise ValueError('Account totals require a current calendar')
+                    data.update({k:account[k] for k in ('stats','rank','languages')})
+                    states['account']='live'
                 except RECOVERABLE as exc:
                     print('GitHub figures:',type(exc).__name__,flush=True)
                 try:

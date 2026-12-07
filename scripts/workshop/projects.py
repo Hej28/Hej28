@@ -1,6 +1,4 @@
 """Illustrations keyed by the canonical GitHub repository name."""
-from functools import partial
-import re
 from .art import campus_scene, group, label, line, path, pet_scene, pixels, rect, spark, sprite
 
 MOTION = '''
@@ -162,12 +160,6 @@ def midnight_scene():
     return body
 
 
-def terminal_scene(name='Repository'):
-    body=backdrop('terminal')+rect(104,47,195,111,'edge')+rect(100,43,195,111,'steel')+rect(105,58,185,90,'surface')
-    body+=line('M118 80l10 8-10 8','aqua',3)+group(rect(140,91,9,3,'pink'),attrs='class="twinkle"')
-    return body + label(name,118,125,min(13,250/max(1,len(name))),'ink','class="repo-mark"')
-
-
 # These entries supply artwork only. The activity feed selects and orders the projects.
 TITLES = {
     'feion2/chess-bot_ai-homework': ('Chess Bot', 'A Godot chessboard with AI opponents and replayable games.', chess_scene),
@@ -181,32 +173,13 @@ TITLES = {
     'hej28/hej-coin': ('Hej Coin','Notes on token development, launch plans and partnerships.',coin_scene),
     'liyouran0820/nailong-university-domains': ('Nailong University','A directory of Nailong domains at universities worldwide.',campus_scene),
     'hej28/nailong-university-domains': ('Nailong University','A directory of Nailong domains at universities worldwide.',campus_scene),
-    'hej28/hej28': ('Hej28','My GitHub profile and interactive pixel workshop.',wall_scene),
+    'hej28/hej28': ('Hej28','My GitHub profile, built as a pixel-art workshop.',wall_scene),
 }
-
-
-# New repositories can use a matching scene on their first appearance, before any custom caption exists.
-ART_RULES = [
-    (r'chess', 'feion2/chess-bot_ai-homework'),
-    (r'security|cyber|privacy', 'hej28/cybersecurity-little-warrior'),
-    (r'prescription|outpatient', 'hej28/hejs-prescription-maker'),
-    (r'forecast|air[-_.]?quality|pm2[._]?5', 'jannataktar843408-crypto/pm25-category-forecasting'),
-    (r'(?:^|[-_.])pets?(?:$|[-_.])', 'hej28/hejs-pets'),
-    (r'wiki|handbook|library', 'hej28/rle-wiki'),
-    (r'university|campus', 'liyouran0820/nailong-university-domains'),
-    (r'(?:^|[-_.])coin(?:$|[-_.])', 'hej28/hej-coin'),
-]
 
 
 def display_project(repo):
     name = repo['full_name']
     slug = name.lower()
-    basename = name.split('/')[1]
-    if slug in TITLES:
-        title, description, art = TITLES[slug]
-    else:
-        title, description = basename, name
-        match = next((source for pattern, source in ART_RULES if re.search(pattern, basename.lower())), None)
-        art = TITLES[match][2] if match else partial(terminal_scene, basename)
+    title, description, art = TITLES.get(slug, (name.split('/')[1], name, None))
     return dict(slug=slug, title=title, description=description, art=art,
                 url='https://github.com/' + name, edited=repo['last_edited_at'])

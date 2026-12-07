@@ -8,6 +8,7 @@ from urllib.request import Request, urlopen
 
 from build_workshop import build
 from workshop.project_activity import refresh_catalog
+from workshop.public_activity import public_calendar
 from wakatime_stats import load_weekly
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,29 +125,52 @@ def weekly_metrics(now,credential=None):
 def refresh():
     now=datetime.now(ZoneInfo('Asia/Shanghai'))
     token=os.environ['GH_TOKEN']
-    data=authenticated_metrics(token,now)
-    week=weekly_metrics(now)
-    if week['weekly_state']=='unavailable' and SNAPSHOT.exists():
-        previous=json.loads(SNAPSHOT.read_text())
-        if previous.get('weekly'):
-            week=dict(weekly=previous['weekly'],weekly_state='ready',weekly_source='saved')
-    data.update(week)
     previous=json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {}
+    data=dict(previous)
     observed=dict(previous.get('observed',{}))
-    for source,fields in {'weekly':('weekly','weekly_state','weekly_source'),'account':('stats','rank','languages'),
-                          'calendar':('calendar','first','last','activity')}.items():
-        if source=='weekly' and week.get('weekly_source')=='saved': continue
-        if source not in observed or any(data.get(k)!=previous.get(k) for k in fields):
+    def store(source,values):
+        data.pop(source+'_source',None)
+        if source not in observed or any(previous.get(k)!=v for k,v in values.items()):
             observed[source]=now.isoformat(timespec='seconds')
-    data['observed']=observed
-    catalog_file = SNAPSHOT.parent / 'projects.json'
-    project_token = os.getenv('PROJECTS_READ_TOKEN')
+        data.update(values)
+    def retain(source,required,exc):
+        if required not in previous: raise exc
+        data[source+'_source']='saved'
+        print(f'{source}: retained last observation ({type(exc).__name__})')
+
+    try:
+        account=authenticated_metrics(token,now)
+        store('account',{k:account[k] for k in ('stats','rank','languages')})
+    except (OSError,ValueError,RuntimeError,KeyError) as exc:
+        retain('account','stats',exc)
+    # The public profile calendar includes the anonymous daily total when the owner shares it.
+    # A repository-scoped Actions token can otherwise return a narrower calendar.
+    try:
+        store('calendar',activity_fields(public_calendar(now.date())))
+    except (OSError,ValueError,RuntimeError,KeyError) as exc:
+        retain('calendar','calendar',exc)
+    week=weekly_metrics(now)
+    if week['weekly_state']=='unavailable' and previous.get('weekly'):
+        data['weekly_source']='saved'
+    else:
+        store('weekly',week)
+
+    catalog_file=SNAPSHOT.with_name('projects.json')
+    saved=json.loads(catalog_file.read_text())
+    project_token=os.getenv('PROJECTS_READ_TOKEN')
     def read_projects(url):
-        return api(url, headers={'Authorization': 'Bearer ' + (project_token or token)})
-    projects = refresh_catalog(json.loads(catalog_file.read_text()), read_projects,
-                               include_affiliations=bool(project_token))
-    catalog_file.write_text(json.dumps(projects, ensure_ascii=False, indent=2) + '\n')
-    SNAPSHOT.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
+        return api(url,headers={'Authorization':'Bearer '+(project_token or token)})
+    try:
+        projects=refresh_catalog(saved,read_projects,include_affiliations=bool(project_token))
+        if saved!=projects or 'projects' not in observed: observed['projects']=now.isoformat(timespec='seconds')
+        data.pop('projects_source',None)
+        catalog_file.write_text(json.dumps(projects,ensure_ascii=False,indent=2)+'\n')
+    except (OSError,ValueError,RuntimeError,KeyError) as exc:
+        if not saved: raise
+        data['projects_source']='saved'
+        print(f'projects: retained last observation ({type(exc).__name__})')
+    data['observed']=observed
+    SNAPSHOT.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     build()
 
 if __name__=='__main__':

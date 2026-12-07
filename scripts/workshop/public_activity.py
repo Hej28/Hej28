@@ -5,6 +5,7 @@ from datetime import date
 from html import unescape
 from html.parser import HTMLParser
 import re
+import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -17,12 +18,15 @@ class CalendarParser(HTMLParser):
         super().__init__()
         self.dates = {}
         self.counts = {}
+        self.levels = {}
         self.tip = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if 'data-date' in attrs and 'id' in attrs:
             self.dates[attrs['id']] = attrs['data-date']
+            if 'data-level' in attrs:
+                self.levels[attrs['id']] = int(attrs['data-level'])
         if tag == 'tool-tip':
             self.tip = attrs.get('for')
 
@@ -39,11 +43,14 @@ class CalendarParser(HTMLParser):
     def calendar(self):
         if not self.dates or not self.dates.keys() <= self.counts.keys():
             raise ValueError('Incomplete GitHub contribution calendar')
+        if any(bool(level)!=bool(self.counts[key]) for key,level in self.levels.items()):
+            raise ValueError('GitHub contribution cells and counts disagree')
         return {day:self.counts[key] for key,day in self.dates.items()}
 
 
 def html(url):
-    headers = {'User-Agent':'Hej28-workshop', 'Accept-Language':'en-US', 'X-Requested-With':'XMLHttpRequest'}
+    headers = {'User-Agent':'Hej28-workshop', 'Accept-Language':'en-US', 'Accept':'text/html',
+               'Cache-Control':'no-cache','X-Requested-With':'XMLHttpRequest'}
     with urlopen(Request(url,headers=headers), timeout=12) as response:
         return response.read().decode()
 
@@ -51,8 +58,9 @@ def html(url):
 def public_calendar(today):
     first = min(date(today.year,1,1),window_start(today))
     days = {}
+    minute=int(time.time()//60)
     for year in range(first.year,today.year+1):
-        params = urlencode({'from':f'{year}-01-01','to':f'{year}-12-31'})
+        params = urlencode({'from':f'{year}-01-01','to':f'{year}-12-31','refresh':minute})
         parser = CalendarParser()
         parser.feed(html(f'https://github.com/users/{LOGIN}/contributions?{params}'))
         days.update(parser.calendar())

@@ -10,7 +10,7 @@ from html import escape
 from pathlib import Path
 from workshop.art import THEMES, ENAMEL, GLYPHS, hero, color, group, label, line, path, pixels, rect
 
-from workshop.projects import ART_RULES, MOTION, TITLES, display_project, terminal_scene
+from workshop.projects import MOTION, TITLES, display_project
 from workshop.project_activity import latest_projects
 from workshop.calendar_game import game, window_start
 
@@ -19,9 +19,7 @@ SRC = ROOT / 'scripts/workshop'
 OUT = ROOT / 'assets/workshop'
 ICON = {
     'mark':(28,28,rect(0,0,28,28,'panel')+path('M3 6h5v3h2v2h7V9h2V6h5v15h-3v3H6v-3H3z','typeAccent')+rect(7,14,3,3,'surface')+rect(18,14,3,3,'surface')+rect(12,18,3,2,'surface')),
-    'hand':(18,18,line('M6 10V3h3v6-4h3v5-3h3v4h2v4l-3 2H8l-5-6 2-2 2 2','muted',1.4)),
     'folder':(26,20,path('M1 3h8l2 3h13v11H1z','cSide')+path('M1 8h24l-2 10H0z','c')+rect(3,9,17,1,'shine')),
-    'arrow':(12,12,line('M2 10l8-8M4 2h6v6','ink',2)),
 }
 
 def svg(w,h,body,title='',attrs=''):
@@ -47,7 +45,6 @@ def themed_svg(w,h,body,title,theme):
     colors=palette(theme)
     for token,value in colors.items():
         body=body.replace(f'var(--{token})',value)
-    body=re.sub(r' role="button" tabindex="0" aria-label="[^"]*"', '',body)
     return svg(w,h,body,title,attrs=f'width="{w}" height="{h}" role="img"')
 
 def write_art(name,w,h,body,title,theme):
@@ -62,54 +59,32 @@ def display_type(title,x,y,size,c='ink'):
     return label(title,x,y+size*7,size*8,c,'font-weight="650"')
 
 def project_strip(projects,mobile):
-    n=len(projects)
-    w,h=(620,380) if mobile else (1120,367)
-    split=239 if mobile else 420
-    outer=rect(0,0,w,h,'page')+pixels('PROJECTS',15,11,3,'gold')
-    outer+=rect(0,49,w,h-49,'surface')+rect(split,49,1,h-49,'line')
-    if not n: return w,h,outer
-    # Negative phase offsets keep the highlighted name and animated artwork in lockstep.
-    css=MOTION+f'@keyframes select-project{{0%{{opacity:1}}{100/n:.6f}%,100%{{opacity:0}}}}'
-    css+='.phase{opacity:0}.phase0{opacity:1}'
-    if n>1:
-        for i in range(n):
-            css+=f'.phase{i}{{animation:select-project {4*n}s steps(1,end) {-4*((n-i)%n)}s infinite}}'
-        css+='@media(prefers-reduced-motion:reduce){.phase{animation:none;opacity:0}.phase0{opacity:1}}'
-    layers=''
-    directory_pages=['' for _ in range(0,n,6)]
-    for i,p in enumerate(projects):
-        y=65+(i%6)*46; shade=ACCENTS[i%len(ACCENTS)]
-        active=rect(9,y,split-18,39,'panel')+rect(9,y,4,39,shade)
-        outer+=group(active,attrs=f'class="phase phase{i}"')
-        row_art=pixels(f'{i+1:02}',22,y+14,1.65,shade)
-        title=p['title']
-        lines=wrap(title,width=17 if mobile else 27,max_lines=2,placeholder='…')
-        for row,words in enumerate(lines):
-            scale=min(2.55,(split-71)/max(1,len(words)*6))
-            top=y+12 if len(lines)==1 else y+3+row*17
-            row_art+=display_type(words,57,top,scale,shade)
-        directory_pages[i//6]+=row_art
-        sx=split+6;sw=w-sx-7
-        art=svg(400,207,p['art'](),attrs=f'x="{sx}" y="55" width="{sw}" height="{202 if mobile else 225}" preserveAspectRatio="xMidYMid meet"')
-        ty=272 if mobile else 290
-        if len(title)>46: title=title[:45]+'…'
-        title_width=min(3.2,(sw-25)/max(1,len(title)*6))
-        art+=display_type(title,sx+12,ty,title_width,shade)
-        description=wrap(p['description'],width=41 if mobile else 68,max_lines=2,placeholder='…')
-        for j,words in enumerate(description):
-            art+=label(words,sx+12,ty+47+j*19,16,'muted')
-        layers+=group(art,attrs=f'class="phase phase{i}"')
-    for i,rows in enumerate(directory_pages):
-        if len(directory_pages)==1:
-            outer+=rows
-            continue
-        start=i*6
-        visible=min(6,n-start)*100/n
-        css+=f'@keyframes directory{i}{{0%{{opacity:1}}{visible:.6f}%,100%{{opacity:0}}}}'
-        css+=f'.directory{i}{{opacity:{int(i==0)};animation:directory{i} {4*n}s steps(1,end) {-4*((n-start)%n)}s infinite}}'
-        css+=f'@media(prefers-reduced-motion:reduce){{.directory{i}{{animation:none}}}}'
-        outer+=group(rows,attrs=f'class="directory{i}"')
-    return w,h,'<style>'+css+'</style>'+outer+layers
+    project=projects[0] if projects else None
+    w=620 if mobile else 1120
+    frame_y=44
+    body=pixels('LATEST PROJECT',16,11,2.8,'gold')
+    if not project:
+        return w,112,body+label('No recorded projects yet.',20,88,19,'muted')
+    has_art=project['art'] is not None
+    text_width=532 if has_art and not mobile else w-60
+    lines=wrap(project['title'],width=int(text_width/(6*3.4)),max_lines=3,placeholder='…')
+    words=wrap(project['description'],width=int(text_width/(10.5 if mobile else 10)),max_lines=3,placeholder='…')
+    text_height=len(lines)*35+len(words)*26+10
+    frame_height=max(198,text_height+42) if has_art and not mobile else text_height+42
+    if has_art and mobile: frame_height+=226
+    h=frame_y+frame_height+3
+    body+=rect(0,frame_y,w,frame_height,'surface')+rect(0,frame_y,w,2,'line')
+    y=frame_y+(frame_height-text_height)/2 if not mobile else frame_y+20
+    for title_line in lines:
+        body+=display_type(title_line,23,y,3.4,'violet')
+        y+=35
+    for desc_line in words:
+        body+=label(desc_line,24,y+16,20 if mobile else 19,'muted')
+        y+=26
+    if has_art:
+        x,top,sw,sh=(10,h-230,w-20,218) if mobile else (w//2+8,frame_y+10,w//2-18,frame_height-20)
+        body+=rect(x,top,sw,sh,'panel')+svg(400,207,project['art'](),attrs=f'x="{x}" y="{top}" width="{sw}" height="{sh}" preserveAspectRatio="xMidYMid meet"')
+    return w,h,'<style>'+MOTION+'</style>'+body
 
 def get_cards(data):
     week=[(r['name'],r['time']) for r in data['weekly']]
@@ -175,21 +150,29 @@ def live_payload(data,projects,games=None,states=None):
     return dict(version=1,observed=data.get('observed',{}),projects=projects,cards=get_cards(data),
                 activity={'values':data['activity'],'first':data['first'],'last':data['last']},
                 calendarRevision=calendar_revision(data['calendar']),games=games,
-                states=states or dict(account='published',calendar='published',projects='published',
+                states=states or dict(account=data.get('account_source','published'),calendar=data.get('calendar_source','published'),
+                                      projects=data.get('projects_source','published'),
                                       weekly=data.get('weekly_source','unavailable' if data['weekly_state']=='unavailable' else 'published')))
 
 def update_readme(projects):
-    links=' · '.join('[{}]({})'.format(p['title'].replace(']', '\\]'),p['url']) for p in projects)
-    marker='<!-- projects:start -->'
     readme=ROOT/'README.md'
-    before,after=readme.read_text().split(marker,1)
-    _,tail=after.split('<!-- projects:end -->',1)
-    text=before+marker+'\n'+links+'\n<!-- projects:end -->'+tail
+    before,rest=readme.read_text().split('<!-- latest-project:start -->',1)
+    section,tail=rest.split('<!-- latest-project:end -->',1)
+    picture=re.search(r'<picture>.*?</picture>',section,re.S).group()
+    title='Latest project — '+projects[0]['title'] if projects else 'No recorded projects yet'
+    picture=re.sub(r' alt="[^"]*"',lambda _:f' alt="{escape(title,quote=True)}"',picture)
+    if projects:
+        picture=f'<a href="{escape(projects[0]["url"],quote=True)}">\n{picture}\n</a>'
+    text=before+'<!-- latest-project:start -->\n'+picture+'\n<!-- latest-project:end -->'+tail
     base=live_base()
-    image_base=base+'/images/' if base else 'assets/workshop/'
-    text=re.sub(r'((?:src|srcset)=")(?:https://[^"]+/images/|assets/workshop/)((?:projects|metrics|pacman)(?:-mobile)?(?:-dark)?\.svg")',
-                lambda m:m[1]+image_base+m[2],text)
-    readme.write_text(text)
+    def image_url(match):
+        attr,name=match.groups()
+        if base and not name.startswith('hero'):
+            return f'{attr}{base}/images/{name}"'
+        version=sha256((OUT/name).read_bytes()).hexdigest()[:12]
+        return f'{attr}assets/workshop/{name}?v={version}"'
+    pattern=r'((?:src|srcset)=")(?:https://[^"]+/images/|assets/workshop/)((?:hero|projects|metrics|pacman)(?:-mobile)?(?:-dark)?\.svg)(?:\?v=[a-f0-9]+)?"'
+    readme.write_text(re.sub(pattern,image_url,text))
 
 def live_base():
     base=os.getenv('WORKSHOP_LIVE_URL','').rstrip('/')
@@ -207,11 +190,11 @@ def build():
         suffix='-mobile' if mobile else ''
         artwork=hero(mobile)
         board=game(data['calendar'],mobile)
-        heroes.append(svg(*artwork,attrs='role="group" aria-label="Draggable H, E and J keychains"'))
+        heroes.append(svg(*artwork,attrs='role="img" aria-label="Three gently swaying H, E and J keychains"'))
         games.append(svg(*board,attrs='role="img" aria-label="Pac-Man eats pellets on days with GitHub contributions"'))
         assets=[
             ('hero',artwork,"Hej's Workshop — HEJ / Saelin"),
-            ('projects',project_strip(projects,mobile),'Projects — '+', '.join(p['title'] for p in projects)),
+            ('projects',project_strip(projects,mobile),'Latest project — '+projects[0]['title'] if projects else 'Latest project'),
             ('metrics',metrics_art(data,mobile),'Weekly coding time, GitHub stats, languages, tools and activity'),
             ('pacman',board,'Pac-Man contribution calendar'),
         ]
@@ -221,19 +204,19 @@ def build():
                 write_art(name+suffix+variant+'.svg',*art,title,mode)
     bundle=live_payload(data,catalog,games)
     (OUT/'live.json').write_text(json.dumps(bundle,ensure_ascii=False,separators=(',',':'))+'\n')
-    directory='';slides=''
-    for i,p in enumerate(projects):
-        tone=ACCENTS[i%len(ACCENTS)]
-        directory+=f'<button class="entry" data-slug="{escape(p["slug"],quote=True)}" data-edited="{escape(p["edited"],quote=True)}" style="--accent:var(--{tone})" aria-pressed="{str(i==0).lower()}"><span>{i+1:02}</span><strong>{escape(p["title"])}</strong></button>'
-        scene=svg(400,207,p['art'](),attrs='aria-hidden="true" preserveAspectRatio="xMidYMid meet"')
-        hidden=' hidden' if i else ''
-        slides+=f'<article class="slide" style="--accent:var(--{tone})"{hidden}><div class="scene">{scene}</div><div class="caption"><div><h3>{escape(p["title"])}</h3><p>{escape(p["description"])}</p></div><a class="repo" href="{escape(p["url"],quote=True)}" aria-label="Open {escape(p["title"],quote=True)} on GitHub">GitHub {icon("arrow")}</a></div></article>'
-    templates = []
-    for slug, (title, description, scene_fn) in TITLES.items():
-        if any(p['slug'] == slug for p in projects):
-            continue
-        image = svg(400,207,scene_fn(),attrs='aria-hidden="true"')
-        templates.append(f'<template data-project="{escape(slug)}" data-title="{escape(title)}" data-description="{escape(description)}">{image}</template>')
+    featured=projects[0] if projects else None
+    def scene_markup(art):
+        return svg(400,207,art(),attrs='aria-hidden="true" preserveAspectRatio="xMidYMid meet"') if art else ''
+    def project_content(title,description,art):
+        scene=f'<div class="scene">{scene_markup(art)}</div>' if art else ''
+        return f'<div class="caption"><h3>{escape(title)}</h3><p>{escape(description)}</p></div>'+scene
+    if featured:
+        content=project_content(featured['title'],featured['description'],featured['art'])
+        card=f'<a class="latest-project" href="{escape(featured["url"],quote=True)}" data-slug="{escape(featured["slug"],quote=True)}" data-edited="{escape(featured["edited"],quote=True)}">{content}</a>'
+    else:
+        card='<p class="latest-project">No recorded projects yet.</p>'
+    templates=''.join(f'<template data-project="{escape(slug,quote=True)}">{project_content(title,desc,art)}</template>'
+                      for slug,(title,desc,art) in TITLES.items())
     update_readme(projects)
     def variables(mode):
         values=palette(mode)
@@ -248,8 +231,11 @@ def build():
               f'@media(prefers-color-scheme:dark){{:root:not([data-theme]){{{dark}}}}}')
     font=base64.b64encode((OUT/'type/Silkscreen-Regular.ttf').read_bytes()).decode()
     css=MOTION+(SRC/'preview.css').read_text().replace('{{FONT}}',font).replace('{{PALETTES}}',palettes)
-    values=dict(CSS=css,LIVE_BASE=escape(live_base()),CALENDAR_REVISION=bundle['calendarRevision'],LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text()+'\n'+(SRC/'live.js').read_text(),ART_RULES=json.dumps(ART_RULES),HERO_W=heroes[0],HERO_M=heroes[1],PAC_W=games[0],PAC_M=games[1],DIRECTORY=directory,ART_TEMPLATES=''.join(templates),GENERIC_SCENE=svg(400,207,terminal_scene(),attrs='aria-hidden="true"'),COUNT=str(len(projects)).zfill(2),
-                SLIDES=slides,METRICS=html_metrics(data),**{key.upper():icon(key) for key in ICON})
+    values=dict(CSS=css,LIVE_BASE=escape(live_base()),CALENDAR_REVISION=bundle['calendarRevision'],
+                LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text()+'\n'+(SRC/'live.js').read_text(),
+                HERO_W=heroes[0],HERO_M=heroes[1],PAC_W=games[0],PAC_M=games[1],
+                FEATURED=card,ART_TEMPLATES=templates,METRICS=html_metrics(data),
+                **{key.upper():icon(key) for key in ICON})
     html=(SRC/'preview.html').read_text()
     for key,val in values.items(): html=html.replace('{{'+key+'}}',val)
     (ROOT/'index.html').write_text(html)

@@ -21,27 +21,16 @@
   <section aria-label="HEJ keychain wall">
     <div class="hero wide">{{HERO_W}}</div>
     <div class="hero small">{{HERO_M}}</div>
-    <div class="under-wall">
-      <span>{{HAND}} Drag a letter and release it to swing.</span>
-    </div>
   </section>
   <section class="projects" aria-labelledby="projects-title">
-    <div class="section-heading">
-      <h2 id="projects-title">{{FOLDER}}Projects</h2>
-      <div class="controls"><output id="position">01 / {{COUNT}}</output><button id="play" aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button><button id="prev" aria-label="Previous project">‹</button><button id="next" aria-label="Next project">›</button></div>
-    </div>
-    <div class="projects-frame">
-      <nav class="directory" aria-label="Latest projects">{{DIRECTORY}}</nav>
-      <div class="project-stage" aria-label="Project preview">{{SLIDES}}</div>
-    </div>
+    <h2 id="projects-title">{{FOLDER}}Latest project</h2>
+    {{FEATURED}}
   </section>
   {{ART_TEMPLATES}}
-  <template id="generic-project">{{GENERIC_SCENE}}</template>
   <section class="metrics" aria-label="Coding and GitHub stats">{{METRICS}}</section>
   <section class="pacman" data-revision="{{CALENDAR_REVISION}}" aria-label="Pac-Man contribution calendar"><div class="wide">{{PAC_W}}</div><div class="small">{{PAC_M}}</div></section>
 </main>
 <script type="text/plain" id="silkscreen-license">{{LICENSE}}</script>
-<script type="application/json" id="art-rules">{{ART_RULES}}</script>
 <script>{{JS}}</script>
 </body>
 </html>

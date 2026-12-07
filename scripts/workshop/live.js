@@ -92,8 +92,8 @@ function applyBundle(bundle) {
   liveCalendar.dataset.source=bundle.states.calendar;
   renderStats(bundle);
   for (const row of bundle.projects) noteEdit(row.full_name,row.last_edited_at);
-  renderDirectory();
-  stage.dataset.source=bundle.states.projects;
+  renderLatestProject();
+  projectSection.dataset.source=bundle.states.projects;
 }
 
 const publishedFeed='https://raw.githubusercontent.com/Hej28/Hej28/main/assets/workshop/live.json';
@@ -118,7 +118,7 @@ async function refreshWorkshop() {
       metricCards.filter((_,i)=>i!==3).forEach(card=>reportSource(card,'saved'));
       liveCalendar.dataset.source='saved';
     }
-    if ((!loaded || stage.dataset.source!=='live') && Date.now()-lastPublicSearch>=300000) {
+    if ((!loaded || projectSection.dataset.source!=='live') && Date.now()-lastPublicSearch>=300000) {
       lastPublicSearch=Date.now();await syncProjects();
     }
   } finally { checking=false; }

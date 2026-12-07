@@ -42,6 +42,7 @@ def load_weekly(fetch, access_token='', legacy_key='', *, end=None):
             return weekly, 'WakaTime · 統計更新中', 'WakaTime 正在計算最近 7 天的編碼時間。'
         return weekly, '最近 7 天 · WakaTime', '在已啟用 WakaTime 的編輯器中編碼後自動累積。'
     except HTTPError as error:
+        error.close()
         # Never log response bodies or exception messages: they may contain secrets.
         print(f'::warning::WakaTime stats request returned HTTP {error.code}')
         if error.code in (401, 403):

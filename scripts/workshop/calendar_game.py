@@ -1,5 +1,6 @@
 """An image-only Pac-Man that follows the occupied dates of the public contribution calendar."""
 from collections import Counter, deque
+from calendar import monthrange
 from datetime import date, timedelta
 from math import ceil, log1p
 from .art import color, group, label, path, pixels, rect
@@ -13,9 +14,10 @@ def quantity(count, noun):
 
 
 def window_start(end):
-    """Current calendar month plus its five predecessors, including across New Year."""
-    year, month0 = divmod(end.year * 12 + end.month - 6, 12)
-    return date(year, month0 + 1, 1)
+    """Six calendar months ending on the given date, including the entire last day."""
+    stop=end+timedelta(days=1)
+    year,month0=divmod(stop.year*12+stop.month-1-6,12)
+    return date(year,month0+1,min(stop.day,monthrange(year,month0+1)[1]))
 
 
 def game(calendar,mobile=False):
@@ -53,6 +55,7 @@ def game(calendar,mobile=False):
         body+=label(quantity(len(active),'active day'),summary_x,139,16,'muted')+rect(214,24,1,h-48,'line')
     valid=set()
     squares=[]
+    label_first_month=monthrange(begin.year,begin.month)[1]-begin.day>=11
     for offset in range((end-begin).days+1):
         day=begin+timedelta(days=offset)
         coord=cell(day)
@@ -60,7 +63,7 @@ def game(calendar,mobile=False):
         x,y=position(coord)
         left_edge=round(x-tile/2,2)
         squares.append(rect(left_edge,round(y-tile/2,2),tile,tile,'none',f'rx="2" data-day="{day}"'))
-        if day==begin or day.day==1:
+        if day.day==1 or (day==begin and label_first_month):
             body+=label(MONTHS[day.month-1],left_edge,round(month_y,2),13,'muted')
     body+=group(''.join(squares),attrs=f'class="calendar-grid" stroke="{color("grid")}" aria-hidden="true"')
     for row,word in ((1,'Mon'),(3,'Wed'),(5,'Fri')):

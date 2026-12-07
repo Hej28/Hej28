@@ -8,37 +8,37 @@ from workshop.calendar_game import game, plan_routes, window_start
 class CalendarGameTests(unittest.TestCase):
     def test_window_survives_new_year_and_leap_day(self):
         self.assertEqual(window_start(date(2024,2,29)),date(2023,9,1))
-        self.assertEqual(window_start(date(2026,12,8)),date(2026,7,1))
+        self.assertEqual(window_start(date(2026,12,8)),date(2026,6,9))
 
     def test_only_current_window_counts(self):
         calendar={'from':'2025-12-09','to':'2026-12-08',
-                  'days':{'2026-06-30':100,'2026-07-01':1,'2026-12-08':4,'2026-12-09':15},
-                  'levels':{'2026-07-01':2,'2026-12-08':3}}
+                  'days':{'2026-06-08':100,'2026-06-09':1,'2026-12-08':4,'2026-12-09':15},
+                  'levels':{'2026-06-09':2,'2026-12-08':3}}
         for mobile in (True,False):
             body=fromstring('<svg>'+game(calendar,mobile)[2]+'</svg>')
             cells=body.findall('./g[@class="calendar-grid"]/rect')
-            self.assertEqual(len(cells),161)
-            self.assertEqual((cells[0].get('data-day'),cells[-1].get('data-day')),('2026-07-01','2026-12-08'))
+            self.assertEqual(len(cells),183)
+            self.assertEqual((cells[0].get('data-day'),cells[-1].get('data-day')),('2026-06-09','2026-12-08'))
             self.assertEqual({cell.get('fill') for cell in cells},{'none'})
             pellets=body.findall('.//*[@data-date]')
             self.assertEqual({p.get('data-date'):p.get('data-count') for p in pellets},
-                             {'2026-07-01':'1','2026-12-08':'4'})
+                             {'2026-06-09':'1','2026-12-08':'4'})
             self.assertEqual(len(body.findall('.//title')),len(pellets))
             self.assertFalse(body.findall('.//*[@data-level]'))
             labels=[node.text for node in body.findall('.//text')]
             self.assertNotIn('Less',labels)
             self.assertNotIn('More',labels)
             self.assertEqual(len(body.findall('.//*[@data-runner]')),1)
-            self.assertIn('2026.07.01 — 2026.12.08',list(body.itertext()))
+            self.assertIn('2026.06.09 — 2026.12.08',list(body.itertext()))
 
     def test_empty_calendar_shows_dates_without_pellets_or_players(self):
         for mobile in (True,False):
             calendar={'from':'2025-12-09','to':'2026-12-08','days':{}}
             body=fromstring('<svg>'+game(calendar,mobile)[2]+'</svg>')
-            self.assertEqual(len(body.findall('./g[@class="calendar-grid"]/rect')),161)
+            self.assertEqual(len(body.findall('./g[@class="calendar-grid"]/rect')),183)
             self.assertFalse(body.findall('.//*[@data-date]'))
             self.assertFalse(body.findall('.//*[@data-runner]'))
-            self.assertIn('2026.07.01 — 2026.12.08',list(body.itertext()))
+            self.assertIn('2026.06.09 — 2026.12.08',list(body.itertext()))
 
     def test_runner_boundaries_and_collision_free_paths(self):
         grid={(x,y) for x in range(26) for y in range(7)}

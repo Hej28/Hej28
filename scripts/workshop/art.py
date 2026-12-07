@@ -1,6 +1,6 @@
-"""Resolution-independent pixel artwork shared by the README and the interactive wall."""
+"""Pixel artwork shared by the profile images and the standalone page."""
 from html import escape
-from math import atan2, degrees
+from math import atan2, cos, degrees, sin, tau
 
 THEMES = {
     "dark": {
@@ -91,6 +91,24 @@ def centroid(vertices):
         my+=(y+ny)*cross
     return mx/(3*area2),my/(3*area2)
 
+def keychain_motion():
+    # Small-angle pendulums, with a slow variation in amplitude and independent phases.
+    rules=[]
+    for letter,amplitude,period,cycles,phase in (
+        ('H',6.0,2.65,4,.45),('E',7.4,2.36,5,2.1),('J',5.6,2.86,4,4.2)
+    ):
+        name='wall-swing-'+letter
+        steps=cycles*16
+        frames=[]
+        for i in range(steps+1):
+            t=i/steps
+            angle=amplitude*(.72+.28*cos(tau*t))*sin(tau*cycles*t+phase)
+            frames.append(f'{100*t:.3f}%{{transform:rotate({angle:.3f}deg)}}')
+        rules.append('@keyframes '+name+'{'+''.join(frames)+'}')
+        rules.append(f'.{name}{{transform-origin:0 0;animation:{name} {period*cycles:.2f}s linear infinite}}')
+    rules.append('@media(prefers-reduced-motion:reduce){.wall-swing{animation:none}}')
+    return '<style>'+''.join(rules)+'</style>'
+
 def charm(letter,x,y,tone):
     vertices,glint,eye=CHARMS[letter]
     shape='M'+'L'.join(f'{vx} {vy}' for vx,vy in vertices)+'z'
@@ -111,8 +129,8 @@ def charm(letter,x,y,tone):
     face=group(face,f'translate({-eye} -11)')
     pendant=group(face,f'rotate({tilt})',f'class="pendant" data-tilt="{tilt}"')
     item=metal_ring+chain+line('M0 49v9','shine',3)+group(pendant,'translate(0 58)')+rect(-2,54,4,5,'shine')
-    return group(group(item,'rotate(0)','class="swing" data-rest="0"'),f'translate({x} {y})',
-                 f'class="charm" data-letter="{letter}" role="button" tabindex="0" aria-label="Swing the {letter} keychain"')
+    return group(group(item,attrs=f'class="wall-swing wall-swing-{letter}"'),f'translate({x} {y})',
+                 f'class="charm" data-letter="{letter}"')
 
 def hook(x,y):
     return group(path('M-10 -6h17v5h5v8H6v5H-5V8h-5z','hole')+rect(-7,-7,13,6,'steel')+
@@ -167,7 +185,7 @@ def hero(mobile=False):
     holes=rect(2,3,5,5,'pegHighlight')+rect(2,2,5,4,'pegInside')+rect(2,2,4,1,'pegLip')
     def pattern(name,width,height,body):
         return f'<pattern id="{name}-{uid}" width="{width}" height="{height}" patternUnits="userSpaceOnUse">{body}</pattern>'
-    board='<defs>'+gradient+pattern('holes',22,22,holes)+'</defs>'
+    board=keychain_motion()+'<defs>'+gradient+pattern('holes',22,22,holes)+'</defs>'
     board+=rect(0,0,w,h,'edge')+rect(3,3,w-6,h-6,'steel')+rect(6,6,w-12,h-14,'panel')
     board+=rect(11,11,w-22,h-35,f'url(#wall-ink-{uid})')
     board+=rect(11,11,w-22,h-35,f'url(#holes-{uid})')
