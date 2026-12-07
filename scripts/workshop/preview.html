@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-live-base="{{LIVE_BASE}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Hej’s Workshop · Hej28</title>
+  <style>{{CSS}}</style>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <a class="account" href="https://github.com/Hej28" aria-label="Hej28 on GitHub">{{MARK}}<span>HEJ28</span></a>
+    <fieldset class="themes"><legend class="sr">Appearance</legend>
+      <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
+      <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+    </fieldset>
+  </header>
+  <h1 class="sr">Hej’s Workshop</h1>
+  <section aria-label="HEJ keychain wall">
+    <div class="hero wide">{{HERO_W}}</div>
+    <div class="hero small">{{HERO_M}}</div>
+    <div class="under-wall">
+      <span>{{HAND}} Drag a letter and release it to swing.</span>
+    </div>
+  </section>
+  <section class="projects" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <h2 id="projects-title">{{FOLDER}}Projects</h2>
+      <div class="controls"><output id="position">01 / {{COUNT}}</output><button id="play" aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button><button id="prev" aria-label="Previous project">‹</button><button id="next" aria-label="Next project">›</button></div>
+    </div>
+    <div class="projects-frame">
+      <nav class="directory" aria-label="Latest projects">{{DIRECTORY}}</nav>
+      <div class="project-stage" aria-label="Project preview">{{SLIDES}}</div>
+    </div>
+  </section>
+  {{ART_TEMPLATES}}
+  <template id="generic-project">{{GENERIC_SCENE}}</template>
+  <section class="metrics" aria-label="Coding and GitHub stats">{{METRICS}}</section>
+  <section class="pacman" data-revision="{{CALENDAR_REVISION}}" aria-label="Pac-Man contribution calendar"><div class="wide">{{PAC_W}}</div><div class="small">{{PAC_M}}</div></section>
+</main>
+<script type="text/plain" id="silkscreen-license">{{LICENSE}}</script>
+<script type="application/json" id="art-rules">{{ART_RULES}}</script>
+<script>{{JS}}</script>
+</body>
+</html>
