@@ -1,16 +1,16 @@
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/hero-mobile-dark.svg?v=6e0726453f59" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/hero-mobile.svg?v=4ebe0ad7c7e3" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/hero-dark.svg?v=0331a9d7f50c" />
-  <img src="assets/workshop/hero.svg?v=f6975adade3f" width="100%" alt="Hej’s Workshop — three swinging keychains, hand tools, and pixel Python and Java badges on a cream pegboard" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/hero-mobile-dark.svg?v=d191234898e9" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/hero-mobile.svg?v=74fa864b4a1e" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/hero-dark.svg?v=95dac64c3b97" />
+  <img src="assets/workshop/hero.svg?v=be8890156abb" width="100%" alt="Hej’s Workshop — three swinging keychains, hand tools, and pixel Python and Java badges on a cream pegboard" />
 </picture>
 
 <!-- latest-project:start -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=61d128f4815d" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=d70bb5555d37" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=55f0783e35d8" />
-  <img src="assets/workshop/projects.svg?v=b60e2bb79ecf" width="100%" alt="Recent projects by last edit — Hej28, Chess Bot, Cybersecurity Little Warrior, Prescription Maker, Hej’s Prescription Maker, Hej’s Pets, PM2.5 Forecasting, Hej Coin, Midnight Academy, Nailong University" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=b7122a10af48" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=957793278bc2" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=9d1a7433ee8b" />
+  <img src="assets/workshop/projects.svg?v=8b005151fd58" width="100%" alt="Recent projects by last edit — Hej28, Chess Bot, Cybersecurity Little Warrior, Prescription Maker, Hej’s Prescription Maker, Hej’s Pets, PM2.5 Forecasting, Hej Coin, Midnight Academy, Nailong University" />
 </picture>
 
 <details>
@@ -31,15 +31,15 @@
 <!-- latest-project:end -->
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=97332efd5912" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=de9f6252a722" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=fd016dc18a08" />
-  <img src="assets/workshop/metrics.svg?v=f4725501a647" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=798dbaca0f32" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=50aa69e7a0a7" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=907526b9d20e" />
+  <img src="assets/workshop/metrics.svg?v=e1b3f8767320" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=a2d19535a994" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=8ceb683503cd" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=ebbbad1bd51c" />
-  <img src="assets/workshop/pacman.svg?v=f61a9ab5b9cd" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=e8a0289a7073" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=b1661de07c44" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=4867e8177c15" />
+  <img src="assets/workshop/pacman.svg?v=119c8275ee94" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
 </picture>
