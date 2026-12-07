@@ -6,7 +6,7 @@
     ],
     [
       "Commits (2026)",
-      63
+      64
     ],
     [
       "PRs",
@@ -20,27 +20,35 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 87.8
+      "pct": 87.8346
     },
     {
       "name": "Swift",
-      "pct": 7.2
+      "pct": 7.2007
     },
     {
       "name": "Python",
-      "pct": 4.8
+      "pct": 4.7502
     },
     {
       "name": "PowerShell",
-      "pct": 0.1
+      "pct": 0.0674
     },
     {
       "name": "Inno Setup",
-      "pct": 0.1
+      "pct": 0.0639
     },
     {
       "name": "Shell",
-      "pct": 0.0
+      "pct": 0.0432
+    },
+    {
+      "name": "TypeScript",
+      "pct": 0.0305
+    },
+    {
+      "name": "JavaScript",
+      "pct": 0.0097
     }
   ],
   "rank": "C",
@@ -58,7 +66,7 @@
       "2026-12-07": 8,
       "2026-10-13": 10,
       "2026-11-17": 7,
-      "2026-12-08": 5,
+      "2026-12-08": 6,
       "2026-10-14": 23,
       "2026-10-21": 1,
       "2026-11-25": 17,
@@ -102,7 +110,7 @@
     0.3529,
     1.0,
     0.2353,
-    0.1471
+    0.1765
   ],
   "weekly": [
     {
@@ -118,9 +126,32 @@
   ],
   "weekly_state": "ready",
   "observed": {
-    "weekly": "2026-12-08T03:23:46+08:00",
-    "account": "2026-12-08T04:05:41+08:00",
-    "calendar": "2026-12-08T04:05:41+08:00",
-    "projects": "2026-12-08T04:05:41+08:00"
+    "weekly": "2026-12-08T04:20:40+08:00",
+    "account": "2026-12-08T04:20:40+08:00",
+    "calendar": "2026-12-08T04:20:40+08:00",
+    "projects": "2026-12-08T04:20:40+08:00"
+  },
+  "weekly_details": {
+    "total": "4 hrs 16 mins",
+    "project_count": 8,
+    "editors": [
+      {
+        "name": "Codex Vscode",
+        "text": "4 hrs 6 mins",
+        "percent": 96.12424259355772
+      },
+      {
+        "name": "VS Code",
+        "text": "9 mins",
+        "percent": 3.875757406442284
+      }
+    ],
+    "categories": [
+      {
+        "name": "AI Coding",
+        "text": "4 hrs 16 mins",
+        "percent": 100.0
+      }
+    ]
   }
 }
