@@ -11,14 +11,13 @@ on:
     - cron: '3-58/5 * * * *'
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: profile-metrics
   cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
-    outputs:
-      publish: ${{ steps.save.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,39 +33,33 @@ jobs:
           WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
         run: python3 scripts/update_profile.py
       - name: Save updated metrics
-        id: save
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/workshop index.html README.md
-          if [[ "$GITHUB_EVENT_NAME" == push || "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --cached --quiet -- index.html assets/workshop/live.json; then
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-          fi
           if ! git diff --cached --quiet; then
             git commit -m 'chore: update profile metrics'
             git push
           fi
-      - name: Package the interactive workshop and its public statistics
-        if: steps.save.outputs.publish == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/workshop/assets/workshop"
-          cp index.html "$RUNNER_TEMP/workshop/"
-          cp assets/workshop/live.json "$RUNNER_TEMP/workshop/assets/workshop/"
-      - uses: actions/upload-pages-artifact@v4
-        if: steps.save.outputs.publish == 'true'
+      - uses: actions/checkout@v4
         with:
-          path: ${{ runner.temp }}/workshop
-  deploy:
-    needs: update
-    if: needs.update.outputs.publish == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publish the interactive workshop
-        id: deployment
-        uses: actions/deploy-pages@v4
+          ref: gh-pages
+          path: published-workshop
+      - name: Sync the interactive page and public feed to GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp index.html published-workshop/
+          cp assets/workshop/live.json published-workshop/assets/workshop/
+          cd published-workshop
+          git add -- index.html assets/workshop/live.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh the workshop and its statistics'
+            git push origin HEAD:gh-pages
+          fi
+          # A push with GITHUB_TOKEN does not trigger a branch-based Pages build.
+          # Check the deployed revision so a later run can retry a missed build.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status == "built" or .status == "building" or .status == "queued") | .commit' || true)
+          if [[ "$latest" != "$(git rev-parse HEAD)" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
