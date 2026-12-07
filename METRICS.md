@@ -1,6 +1,6 @@
 # Profile metrics
 
-The README displays animated SVGs directly on GitHub. H, E and J swing independently about their hooks, with the enamel letters hanging from their centres of mass. Reduced-motion mode shows the resting position. The full-width project card links to the latest personally edited repository. Both light and dark appearances use the cream enamel pegboard. The standalone page mirrors the profile. Run `python3 scripts/build_workshop.py` to regenerate the artwork. The previous README and its dashboard art are in `README.original.md` and `assets/dashboard/`.
+The README displays animated SVGs directly on GitHub. H, E and J swing independently about their hooks, with the enamel letters hanging from their centres of mass. The project directory starts with the latest personal edit and changes its selection and illustration every four seconds. It displays six titles per page and cycles through the whole catalog. Reduced-motion mode shows the resting letters and first project. The repository disclosure provides direct links to every project. Both light and dark appearances use the cream enamel pegboard. Run `python3 scripts/build_workshop.py` to regenerate the artwork. The previous README and its dashboard art are in `README.original.md` and `assets/dashboard/`.
 
 ## Live statistics
 
@@ -16,7 +16,7 @@ The README uses generated images. The workflow refreshes them from GitHub and Wa
 
 ## Project discovery
 
-The latest verified edit wins across repository owners, ordered by authored commit or PR creation time. A new project without an illustration shows its title and repository path. Custom artwork is assigned only by the full repository name in `scripts/workshop/projects.py`. Known private projects survive refreshes with limited credentials. To discover new private contributions on the service or in Actions, provide a read-only `PROJECTS_READ_TOKEN` with access to the relevant repositories.
+The catalog includes every discovered repository with a verified edit, across owners, ordered by the most recent authored commit or PR creation time. A new project without an illustration shows its title and repository path. Custom artwork is assigned by full repository name in `scripts/workshop/projects.py`. Known private projects survive refreshes with limited credentials. To discover new private contributions on the service or in Actions, provide a read-only `PROJECTS_READ_TOKEN` with access to the relevant repositories.
 
 The local service also checks remote-tracking branches in clones under Desktop and Documents. Run `python3 scripts/sync_projects.py` to rebuild the bundled catalog and README, optionally with `--local-root PATH`. The service serves aggregate figures and the selected project metadata. Credentials stay on the server.
 
@@ -29,4 +29,4 @@ WakaTime setup:
 
 Authentication reference: https://wakatime.com/developers#authentication. The integration uses the OAuth Bearer header on the official API host. The live reader aggregates language durations from daily summaries for today and the preceding six calendar days in Asia/Shanghai.
 
-Only aggregate language durations are published. Project names, paths and file names from WakaTime are not included. GitHub failures fail the workflow rather than fabricating numbers; WakaTime failures produce an unavailable status.
+This Week publishes total tracked time, the number of distinct named projects with positive time, and separate breakdowns by language, editor and activity type. Each breakdown measures the same time from a different perspective. Every recorded language is included. WakaTime project names and file paths stay private. If a source is unavailable, the next run retries and the last successful observation is retained when available.

@@ -23,8 +23,11 @@
     <div class="hero small">{{HERO_M}}</div>
   </section>
   <section class="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title">{{FOLDER}}Latest project</h2>
-    {{FEATURED}}
+    <div class="project-heading"><h2 id="projects-title">{{FOLDER}}Recent projects</h2><span class="project-position">{{POSITION}}</span></div>
+    <div class="project-frame">
+      <div class="directory" role="group" aria-label="Projects by last edit">{{DIRECTORY}}</div>
+      {{FEATURED}}
+    </div>
   </section>
   {{ART_TEMPLATES}}
   <section class="metrics" aria-label="Coding and GitHub stats">{{METRICS}}</section>

@@ -12,6 +12,15 @@ from workshop.public_activity import CalendarParser
 
 
 class LiveStatsTests(unittest.TestCase):
+    def test_small_repository_languages_reach_the_profile(self):
+        from build_workshop import get_cards
+        sizes={'A':100000,**{f'Lang{i}':i for i in range(1,9)},'Empty':0}
+        board={'from':'2026-12-01','to':'2026-12-08','days':{}}
+        account=update_profile.metrics_from_account(board,0,0,0,0,0,0,sizes)
+        rows=get_cards(dict(weekly=[],weekly_state='empty',**account))[2][1]
+        self.assertEqual(len(rows),9)
+        self.assertEqual(rows[-1],('Lang1','<0.1%'))
+
     def test_official_calendar_counts_and_zero_dates(self):
         parser=CalendarParser()
         parser.feed('<td id="c1" data-date="2026-12-07"></td><td id="c2" data-date="2026-12-08"></td>'

@@ -1,13 +1,36 @@
 import contextlib
+from datetime import date,datetime
 import io
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 from urllib.error import HTTPError, URLError
 
+from build_workshop import get_cards,metrics_art
+from update_profile import weekly_metrics
 from wakatime_stats import load_weekly
 
 
 class WeeklyStatsTests(unittest.TestCase):
+    def test_every_language_and_separate_editor_breakdown_reach_the_card(self):
+        languages=[{'name':f'Lang{i}','total_seconds':60*(i+1)} for i in range(9)]
+        day={'languages':languages,'projects':[{'name':'hidden/example','total_seconds':60},
+             {'name':'Unknown Project','total_seconds':120}], 'grand_total':{'total_seconds':2700},
+             'editors':[{'name':'Editor','total_seconds':2700}],'categories':[{'name':'Coding','total_seconds':2700}]}
+        weekly,_,_=load_weekly(Mock(return_value={'data':[day,day]}),'token',end=date(2026,12,8))
+        with patch('update_profile.load_weekly',return_value=(weekly,'','')):
+            data=weekly_metrics(datetime(2026,12,8))
+        self.assertEqual(len(data['weekly']),9)
+        self.assertEqual(data['weekly_details']['project_count'],1)
+        self.assertNotIn('hidden/example',str(data))
+        self.assertEqual(data['weekly_details']['total'],'1 hr 30 mins')
+        data.update(stats=[],rank='C',languages=[],activity=[],first='2026-11-08',last='2026-12-08')
+        rows=get_cards(data)[0][1]
+        self.assertIn(('Editor','1 hr 30 mins'),rows)
+        for mobile in (True,False):
+            _,height,art=metrics_art(data,mobile)
+            self.assertIn('Lang0',art)
+            self.assertGreater(height,740)
+
     def test_oauth_header_and_precedence(self):
         data = {'languages': [{'name': 'Python', 'text': '1 hr', 'percent': 100}], 'is_up_to_date': True}
         fetch = Mock(return_value={'data': data})

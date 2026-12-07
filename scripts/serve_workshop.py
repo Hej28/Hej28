@@ -70,7 +70,8 @@ def published_week():
     try:
         with urlopen(RAW+'assets/workshop/metrics.json',timeout=6) as r:
             data=json.load(r)
-        result={k:data[k] for k in ('weekly','weekly_state','weekly_source') if k in data}
+        result={k:data[k] for k in ('weekly','weekly_state','weekly_source','weekly_details') if k in data}
+        result.setdefault('weekly_details',{})
         result['weekly_observed']=data.get('observed',{}).get('weekly')
         return result
     except HTTPError as error:
@@ -85,7 +86,7 @@ def published_week():
         if not re.fullmatch(r'[\d.]+%',words[i+2]): break
         rows.append(dict(name=words[i],time=words[i+1],pct=float(words[i+2][:-1])))
     if not rows: raise ValueError('Published weekly totals unavailable')
-    return dict(weekly=rows,weekly_state='ready')
+    return dict(weekly=rows,weekly_state='ready',weekly_details={})
 
 
 class Workshop:
@@ -166,7 +167,7 @@ class Workshop:
                     result,states['weekly']=week.result()
                     data.update(result)
                 except RECOVERABLE as exc:
-                    if not data.get('weekly'): states['weekly']='unavailable'
+                    if not data.get('weekly') and data.get('weekly_state')!='ready': states['weekly']='unavailable'
                     print('Weekly figures:',type(exc).__name__,flush=True)
                 try:
                     self.projects=catalog.result()

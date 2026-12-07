@@ -79,8 +79,8 @@ def activity_fields(board):
 
 def metrics_from_account(board,stars,commits,prs,issues,reviews,followers,sizes):
     total=sum(sizes.values())
-    langs=[{'name':name,'pct':round(100*value/total,1)} for name,value in
-           sorted(sizes.items(), key=lambda row:(-row[1],row[0]))[:6] if total]
+    langs=[{'name':name,'pct':round(100*value/total,4)} for name,value in
+           sorted(sizes.items(), key=lambda row:(-row[1],row[0])) if value>0]
     stats=[['Stars',stars],[f"Commits ({board['to'][:4]})",commits],['PRs',prs],['Issues',issues]]
     return dict(stats=stats,languages=langs,rank=account_rank(stars,commits,prs,issues,reviews,followers),**activity_fields(board))
 
@@ -118,9 +118,12 @@ def authenticated_metrics(token,now):
 def weekly_metrics(now,credential=None):
     weekly, _, _ = load_weekly(api, credential or os.getenv('WAKATIME_ACCESS_TOKEN',''), os.getenv('WAKATIME_API_KEY',''), end=now.date())
     if weekly is None: return {'weekly':[], 'weekly_state':'unavailable'}
-    rows=(weekly.get('languages') or [])[:5]
-    state='updating' if weekly.get('is_up_to_date') is False else 'ready' if rows else 'empty'
-    return dict(weekly=[dict(name=r['name'],time=r['text'],pct=r['percent']) for r in rows],weekly_state=state)
+    rows=weekly.get('languages') or []
+    details={key:weekly[key] for key in ('total','project_count','editors','categories') if key in weekly}
+    has_activity=rows or details.get('editors') or details.get('categories') or details.get('project_count') or details.get('total') not in (None,'0 mins')
+    state='updating' if weekly.get('is_up_to_date') is False else 'ready' if has_activity else 'empty'
+    return dict(weekly=[dict(name=r['name'],time=r['text'],pct=r['percent']) for r in rows],
+                weekly_state=state,weekly_details=details)
 
 def refresh():
     now=datetime.now(ZoneInfo('Asia/Shanghai'))
@@ -150,7 +153,7 @@ def refresh():
     except (OSError,ValueError,RuntimeError,KeyError) as exc:
         retain('calendar','calendar',exc)
     week=weekly_metrics(now)
-    if week['weekly_state']=='unavailable' and previous.get('weekly'):
+    if week['weekly_state']=='unavailable' and (previous.get('weekly') or previous.get('weekly_state')=='ready'):
         data['weekly_source']='saved'
     else:
         store('weekly',week)

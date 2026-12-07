@@ -1,27 +1,40 @@
 """Read WakaTime stats with OAuth, without exposing credentials in diagnostics."""
+from collections import Counter
 from datetime import timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
 
+def duration_text(seconds):
+    hours,minutes=divmod(int(seconds)//60,60)
+    parts=[]
+    if hours: parts.append(f"{hours} hr" if hours==1 else f"{hours} hrs")
+    if minutes: parts.append(f"{minutes} min" if minutes==1 else f"{minutes} mins")
+    return ' '.join(parts) or ('<1 min' if seconds else '0 mins')
+
+
 def summary_languages(days):
-    seconds = {}
-    if not isinstance(days, list):
+    if not isinstance(days,list):
         raise ValueError('Invalid daily summaries')
-    for day in days:
-        for row in day['languages']:
-            name = row['name']
-            seconds[name] = seconds.get(name,0) + max(0,float(row['total_seconds']))
-    total = sum(seconds.values())
-    rows=[]
-    for name, value in sorted(seconds.items(),key=lambda item:(-item[1],item[0])):
-        if not value: continue
-        hours,minutes=divmod(int(value)//60,60)
-        parts=[]
-        if hours: parts.append(f"{hours} hr" if hours==1 else f"{hours} hrs")
-        if minutes: parts.append(f"{minutes} min" if minutes==1 else f"{minutes} mins")
-        rows.append(dict(name=name,text=' '.join(parts) or '<1 min',percent=100*value/total))
-    return {'languages':rows,'is_up_to_date':True}
+    result={'is_up_to_date':True}
+    for field in ('languages','editors','categories'):
+        if field!='languages' and not all(field in day for day in days):
+            continue
+        seconds=Counter()
+        for day in days:
+            for row in day[field]:
+                seconds[row['name']]+=max(0,float(row['total_seconds']))
+        total=sum(seconds.values())
+        result[field]=[dict(name=name,text=duration_text(value),percent=100*value/total)
+                       for name,value in sorted(seconds.items(),key=lambda item:(-item[1],item[0])) if value]
+    if all('projects' in day for day in days):
+        # Count distinct projects without sending their names or file paths to the profile.
+        names={r['name'].strip().casefold() for day in days for r in day['projects']
+               if r.get('name') and r['total_seconds']>0}
+        result['project_count']=len(names-{'unknown project','unknown',''})
+    if all('grand_total' in day for day in days):
+        result['total']=duration_text(sum(day['grand_total']['total_seconds'] for day in days))
+    return result
 
 
 def load_weekly(fetch, access_token='', legacy_key='', *, end=None):

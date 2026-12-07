@@ -21,6 +21,9 @@ function renderStats(bundle) {
     if (list.dataset.rows!==key) {
       list.replaceChildren(...rows.map(([name,value])=>{
         const row=document.createElement('li'), title=document.createElement('span'), count=document.createElement('b');
+        if (i===0 && value==='' && ['Languages','Editors','Activity types'].includes(name)) {
+          row.className='week-group';row.textContent=name;return row;
+        }
         title.textContent=name;count.textContent=String(value);row.append(title,count);return row;
       }));
       list.dataset.rows=key;
@@ -92,7 +95,7 @@ function applyBundle(bundle) {
   liveCalendar.dataset.source=bundle.states.calendar;
   renderStats(bundle);
   for (const row of bundle.projects) noteEdit(row.full_name,row.last_edited_at);
-  renderLatestProject();
+  renderProjects();
   projectSection.dataset.source=bundle.states.projects;
 }
 

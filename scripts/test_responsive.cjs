@@ -20,8 +20,8 @@ async function checkLayout(page, width) {
       issues.add('The document overflows horizontally');
     }
     const project=document.querySelector('.latest-project');
-    if (!project || document.querySelectorAll('.latest-project').length!==1) issues.add('Expected one latest project');
-    if (document.querySelector('.directory,#prev,#next,#play,.charm[role="button"]')) issues.add('Old interaction controls remain');
+    if (!project || document.querySelectorAll('.latest-project').length!==1) issues.add('Expected one project preview');
+    if (!document.querySelector('.directory .project-entry') || document.querySelector('.charm[role="button"]')) issues.add('Incorrect project directory or keyring controls');
     for (const part of project.querySelectorAll('.caption,.scene')) {
       const box=part.getBoundingClientRect(), frame=project.getBoundingClientRect();
       if (box.left<frame.left-1 || box.right>frame.right+1 || box.bottom>frame.bottom+1) issues.add('Project content leaves its card');
@@ -37,14 +37,22 @@ async function checkLayout(page, width) {
 }
 
 async function checkRefresh(page) {
+  const entries=page.locator('.project-entry');
+  assert.equal(await entries.count(),bundle.projects.length);
+  assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.name)),bundle.projects.map(p=>p.full_name));
+  await entries.last().click();
+  assert.equal(await page.locator('.latest-project').getAttribute('href'),'https://github.com/'+bundle.projects.at(-1).full_name);
   await page.evaluate(() => {
     const date=new Date(Date.now()+86400000).toISOString();
     noteEdit('example/chess-new-without-art',date);
-    renderLatestProject();
+    renderProjects();
   });
   const latest=page.locator('.latest-project');
   assert.equal(await latest.locator('h3').innerText(),'chess-new-without-art');
   assert.equal(await latest.locator('.scene').count(),0,'Unillustrated repositories must not borrow another project’s art');
+  assert.equal(await entries.count(),bundle.projects.length+1);
+  await page.mouse.move(0,0);
+  await page.evaluate(()=>document.activeElement?.blur());
   await page.emulateMedia({reducedMotion:'no-preference'});
   const swings=page.locator('.hero:visible .wall-swing');
   const pose=()=>swings.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).transform));
@@ -52,13 +60,49 @@ async function checkRefresh(page) {
   await page.waitForTimeout(280);
   const after=await pose();
   assert.equal(after.length,3);assert.ok(after.every((v,i)=>v!==before[i]));
+  await page.waitForFunction(slug=>document.querySelector('.latest-project')?.dataset.slug===slug,
+    bundle.projects[0].full_name.toLowerCase(),{timeout:6500});
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.deepEqual(await pose(),['none','none','none']);
+}
+
+async function checkNativeProjects(browser) {
+  const slugs=bundle.projects.map(p=>p.full_name.toLowerCase());
+  if (!slugs.length) return;
+  const page=await browser.newPage({reducedMotion:'no-preference'});
+  try {
+    for (const variant of ['','-dark','-mobile','-mobile-dark']) {
+      await page.goto('file://'+path.join(root,'assets/workshop','projects'+variant+'.svg'));
+      const frames=page.locator('[data-project]');
+      assert.deepEqual(await frames.evaluateAll(els=>els.map(el=>el.dataset.project)),slugs);
+      if (slugs.length===1) continue;
+      const observed=await page.evaluate(async count=>{
+        const animations=document.getAnimations();
+        await Promise.all(animations.map(a=>a.ready));
+        animations.forEach(a=>a.pause());
+        const visible=els=>Array.from(els).filter(el=>Number(getComputedStyle(el).opacity)>.99);
+        return Array.from({length:count+1},(_,i)=>{
+          animations.forEach(a=>{a.currentTime=i*4000+100});
+          const scenes=visible(document.querySelectorAll('[data-project]'));
+          const pages=visible(document.querySelectorAll('g[class^="index-"]'));
+          return [scenes.map(s=>s.dataset.project),pages.map(p=>p.getAttribute('class'))];
+        });
+      },slugs.length);
+      for (const [i,[scenes,pages]] of observed.entries()) {
+        assert.deepEqual(scenes,[slugs[i%slugs.length]]);
+        assert.deepEqual(pages,['index-'+Math.floor((i%slugs.length)/6)]);
+      }
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.deepEqual(await frames.evaluateAll(els=>els.filter(el=>getComputedStyle(el).opacity==='1').map(el=>el.dataset.project)),slugs.slice(0,1));
+      await page.emulateMedia({reducedMotion:'no-preference'});
+    }
+  } finally { await page.close(); }
 }
 
 async function run(engine, name) {
   const browser = await engine.launch();
   try {
+    await checkNativeProjects(browser);
     for (const [width, height] of viewports) {
       const touch = Math.min(width, height) <= 430;
       const context = await browser.newContext({

@@ -18,31 +18,80 @@ function noteEdit(fullName, date) {
   if (!recentEdits.has(key) || recentEdits.get(key).time < time) recentEdits.set(key, {fullName, time});
 }
 const projectSection=document.querySelector('.projects');
-const original=projectSection.querySelector('.latest-project');
-if (original.href) noteEdit(new URL(original.href).pathname.slice(1),original.dataset.edited);
+const directory=projectSection.querySelector('.directory');
+for (const entry of directory.children) noteEdit(entry.dataset.name,entry.dataset.edited);
 const artwork=new Map([...document.querySelectorAll('template[data-project]')].map(t=>[t.dataset.project,t]));
-function renderLatestProject() {
-  const newest=[...recentEdits.values()].sort((a,b)=>b.time-a.time ||
-    a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase(),'en'))[0];
-  if (!newest) return;
-  const key=newest.fullName.toLowerCase();
+const tones=['violet','aqua','gold','mintText','pink','peach'];
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let ordered=[], current=0, timer;
+function scheduleProject() {
+  clearTimeout(timer);
+  if (ordered.length>1 && !motion.matches && !document.hidden && !projectSection.matches(':focus-within, :hover')) {
+    timer=setTimeout(()=>showProject((current+1)%ordered.length),4000);
+  }
+}
+function showProject(index) {
+  const next=ordered[index];
+  if (!next) return;
+  current=index;
+  const key=next.fullName.toLowerCase();
+  const entries=Array.from(directory.children);
+  entries.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  const active=entries[index].getBoundingClientRect(),box=directory.getBoundingClientRect();
+  if (active.bottom>box.bottom) directory.scrollTop+=active.bottom-box.bottom;
+  else if (active.top<box.top) directory.scrollTop+=active.top-box.top;
+  projectSection.querySelector('.project-position').textContent=[index+1,ordered.length].map(n=>String(n).padStart(2,'0')).join(' / ');
   const old=projectSection.querySelector('.latest-project');
   if (old.dataset.slug===key) {
-    old.dataset.edited=new Date(newest.time).toISOString();
+    old.dataset.edited=new Date(next.time).toISOString();
+    scheduleProject();
     return;
   }
   const card=document.createElement('a');
-  card.className='latest-project';card.href='https://github.com/'+newest.fullName;
-  card.dataset.slug=key;card.dataset.edited=new Date(newest.time).toISOString();
+  card.className='latest-project';card.href='https://github.com/'+next.fullName;
+  card.dataset.slug=key;card.dataset.edited=new Date(next.time).toISOString();
   const template=artwork.get(key);
   if (template) card.append(template.content.cloneNode(true));
   else {
     const caption=document.createElement('div'),title=document.createElement('h3'),name=document.createElement('p');
-    caption.className='caption';title.textContent=newest.fullName.split('/')[1];name.textContent=newest.fullName;
+    caption.className='caption';title.textContent=next.fullName.split('/')[1];name.textContent=next.fullName;
     caption.append(title,name);card.append(caption);
   }
   old.replaceWith(card);
+  scheduleProject();
 }
+function renderProjects() {
+  const rows=[...recentEdits.values()].sort((a,b)=>b.time-a.time ||
+    (a.fullName.toLowerCase()<b.fullName.toLowerCase()?-1:1));
+  const same=ordered.length===rows.length && rows.every((r,i)=>r.fullName===ordered[i].fullName);
+  ordered=rows;
+  if (same) {
+    Array.from(directory.children).forEach((entry,i)=>{entry.dataset.edited=new Date(rows[i].time).toISOString()});
+    const card=projectSection.querySelector('.latest-project');
+    if (rows[current]) card.dataset.edited=new Date(rows[current].time).toISOString();
+    return;
+  }
+  directory.replaceChildren(...rows.map((r,i)=>{
+    const button=document.createElement('button'),number=document.createElement('span'),title=document.createElement('strong');
+    button.type='button';button.className='project-entry';button.dataset.name=r.fullName;
+    button.dataset.edited=new Date(r.time).toISOString();button.style.setProperty('--accent','var(--'+tones[i%tones.length]+')');
+    number.textContent=String(i+1).padStart(2,'0');
+    title.textContent=artwork.get(r.fullName.toLowerCase())?.content.querySelector('h3')?.textContent || r.fullName.split('/')[1];
+    button.append(number,title);return button;
+  }));
+  showProject(0);
+}
+directory.addEventListener('click',event=>{
+  const entry=event.target.closest('.project-entry');
+  if (entry) showProject(Array.from(directory.children).indexOf(entry));
+});
+projectSection.addEventListener('mouseenter',()=>clearTimeout(timer));
+projectSection.addEventListener('mouseleave',scheduleProject);
+projectSection.addEventListener('focusin',()=>clearTimeout(timer));
+projectSection.addEventListener('focusout',()=>queueMicrotask(scheduleProject));
+motion.addEventListener('change',scheduleProject);
+document.addEventListener('visibilitychange',scheduleProject);
+renderProjects();
 
 async function readJSON(url, signal) {
   const response = await fetch(url, {credentials:'omit',signal,cache:'no-cache'});
@@ -87,5 +136,5 @@ async function syncProjects() {
     search('issues','is:pr author:Hej28','created',
       row=>noteEdit(row.repository_url.split('/repos/')[1],row.created_at))
   ]);
-  renderLatestProject();
+  renderProjects();
 }

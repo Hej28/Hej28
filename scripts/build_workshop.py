@@ -51,6 +51,7 @@ def write_art(name,w,h,body,title,theme):
     (OUT/name).write_text(themed_svg(w,h,body,title,theme))
 
 ACCENTS=('violet','aqua','gold','mintText','pink','peach')
+WEEK_GROUPS=('Languages','Editors','Activity types')
 
 def display_type(title,x,y,size,c='ink'):
     glyphs = title.replace('’', "'")
@@ -59,40 +60,90 @@ def display_type(title,x,y,size,c='ink'):
     return label(title,x,y+size*7,size*8,c,'font-weight="650"')
 
 def project_strip(projects,mobile):
-    project=projects[0] if projects else None
-    w=620 if mobile else 1120
-    frame_y=44
-    body=pixels('LATEST PROJECT',16,11,2.8,'gold')
-    if not project:
-        return w,112,body+label('No recorded projects yet.',20,88,19,'muted')
-    has_art=project['art'] is not None
-    text_width=532 if has_art and not mobile else w-60
-    lines=wrap(project['title'],width=int(text_width/(6*3.4)),max_lines=3,placeholder='…')
-    words=wrap(project['description'],width=int(text_width/(10.5 if mobile else 10)),max_lines=3,placeholder='…')
-    text_height=len(lines)*35+len(words)*26+10
-    frame_height=max(198,text_height+42) if has_art and not mobile else text_height+42
-    if has_art and mobile: frame_height+=226
-    h=frame_y+frame_height+3
-    body+=rect(0,frame_y,w,frame_height,'surface')+rect(0,frame_y,w,2,'line')
-    y=frame_y+(frame_height-text_height)/2 if not mobile else frame_y+20
-    for title_line in lines:
-        body+=display_type(title_line,23,y,3.4,'violet')
-        y+=35
-    for desc_line in words:
-        body+=label(desc_line,24,y+16,20 if mobile else 19,'muted')
-        y+=26
-    if has_art:
-        x,top,sw,sh=(10,h-230,w-20,218) if mobile else (w//2+8,frame_y+10,w//2-18,frame_height-20)
-        body+=rect(x,top,sw,sh,'panel')+svg(400,207,project['art'](),attrs=f'x="{x}" y="{top}" width="{sw}" height="{sh}" preserveAspectRatio="xMidYMid meet"')
-    return w,h,'<style>'+MOTION+'</style>'+body
+    count=len(projects)
+    w,h=(420,435) if mobile else (1120,374)
+    body=rect(0,0,w,39,'page')+pixels('RECENT PROJECTS',12,10,2.2 if mobile else 2.9,'gold')
+    if not count:
+        return w,100,body+label('No recorded projects yet.',16,75,17,'muted')
+    body+=rect(0,39,w,h-39,'surface')+rect(0,39,w,2,'line')
+    split=364
+    if mobile:
+        scene_x,scene_y,scene_w,scene_h=9,178,w-18,150
+        body+=rect(9,168,w-18,1,'line')
+    else:
+        scene_x,scene_y,scene_w,scene_h=split+12,50,w-split-24,204
+        body+=rect(split,39,1,h-39,'line')
+    # A single clock inside the image advances its directory, counter and artwork together.
+    # Each range has a static first frame for image viewers with reduced motion.
+    rules=[MOTION]
+    def phase(name,first,length):
+        visible=int(first==0)
+        rules.append(f'.{name}{{opacity:{visible}}}')
+        if length<count:
+            duration=count*4
+            offset=-4*((count-first)%count)
+            rules.append(f'@keyframes show-{name}{{0%{{opacity:1}}{100*length/count:.8f}%,100%{{opacity:0}}}}')
+            rules.append(f'@media(prefers-reduced-motion:no-preference){{.{name}{{animation:show-{name} {duration}s steps(1,end) {offset}s infinite}}}}')
+    for first in range(0,count,6):
+        page_name=f'index-{first//6}'
+        batch=projects[first:first+6]
+        phase(page_name,first,len(batch))
+        entries=''
+        for slot,p in enumerate(batch):
+            i=first+slot
+            tone=ACCENTS[i%len(ACCENTS)]
+            x,y=(7+slot%2*204,45+slot//2*40) if mobile else (9,48+slot*52)
+            width,row_h=(200,37) if mobile else (split-19,46)
+            frame=f'project-{i}'
+            phase(frame,i,1)
+            highlight=rect(x,y,width,row_h,'panel')+rect(x,y,3,row_h,tone)
+            entries+=group(highlight,attrs=f'class="{frame}"')
+            entries+=pixels(f'{i+1:02}',x+8,y+row_h/2-5,1.35 if mobile else 1.7,tone)
+            font=1.65 if mobile else 2.25
+            tx=x+(32 if mobile else 46)
+            room=x+width-tx-6
+            lines=wrap(p['title'],width=int(room/(6*font)))
+            if len(lines)>2:
+                font*=.88
+                lines=wrap(p['title'],width=int(room/(6*font)),max_lines=2,placeholder='…')
+            for j,words in enumerate(lines):
+                top=y+row_h/2-3.5*font+(j-(len(lines)-1)/2)*(font*7+4)
+                entries+=display_type(words,tx,top,font,tone)
+            digits=f'{i+1:02} / {count:02}'
+            slide=pixels(digits,w-12-len(digits)*6*1.7,13,1.7,'muted')
+            if p['art']:
+                slide+=rect(scene_x,scene_y,scene_w,scene_h,'panel')
+                slide+=svg(400,207,p['art'](),attrs=f'x="{scene_x}" y="{scene_y}" width="{scene_w}" height="{scene_h}" preserveAspectRatio="xMidYMid meet"')
+            ty=scene_y+scene_h+12 if p['art'] else scene_y+scene_h/2
+            font=2.15 if mobile else 3
+            titles=wrap(p['title'],width=int((scene_w-14)/(6*font)),max_lines=2,placeholder='…')
+            for words in titles:
+                slide+=display_type(words,scene_x+5,ty,font,tone)
+                ty+=font*7+5
+            for words in wrap(p['description'],width=48 if mobile else 72,max_lines=2,placeholder='…'):
+                ty+=18 if mobile else 22
+                slide+=label(words,scene_x+5,ty,14 if mobile else 18,'muted')
+            body+=group(slide,attrs=f'class="{frame}" data-project="{escape(p["slug"],quote=True)}"')
+        body+=group(entries,attrs=f'class="{page_name}"')
+    return w,h,'<style>'+''.join(rules)+'</style>'+body
 
 def get_cards(data):
     week=[(r['name'],r['time']) for r in data['weekly']]
-    if not week:
+    details=data.get('weekly_details',{})
+    if details and (week or data['weekly_state']=='ready'):
+        summary=[]
+        if 'total' in details: summary.append(('Tracked time',details['total']))
+        if 'project_count' in details: summary.append(('Tracked projects',str(details['project_count'])))
+        week=summary+([('Languages','')]+week if week else [])
+        for key,heading in [('editors','Editors'),('categories','Activity types')]:
+            if details.get(key):
+                week.append((heading,''))
+                week.extend((r['name'],r['text']) for r in details[key])
+    elif not week:
         message={'empty':'No activity this week','updating':'Updating','unavailable':'No data'}.get(data['weekly_state'],'No data')
         week=[(message,'')]
     stats=[*data['stats'],['Rank',data['rank']]]
-    langs=[(r['name'],f"{r['pct']:.1f}%") for r in data['languages']]
+    langs=[(r['name'],f"{r['pct']:.1f}%" if r['pct']>=.1 else '<0.1%') for r in data['languages']]
     return [('This week',week),('GitHub Stats',stats),('Top Languages',langs)]
 
 def graph(data,w,h):
@@ -111,19 +162,26 @@ def metrics_art(data,mobile):
     w=620 if mobile else 1120
     gap=12
     cw=(w-gap)/2
-    ch=250
-    h=ch*2+178
-    body=rect(0,0,w,h,'page')
     cards=get_cards(data)+[('Languages & Tools',[(term,'') for term in TOOLS])]
+    step=27 if mobile else 29
+    heights=[max(244,78+step*max(len(rows) for _,rows in cards[i:i+2])) for i in (0,2)]
+    h=sum(heights)+178
+    body=rect(0,0,w,h,'page')
     for i,(name,rows) in enumerate(cards):
         tone=('aqua','violet','pink','gold')[i]
+        ch=heights[i//2]
         card=rect(0,0,cw,ch-10,'surface')+rect(0,0,cw,2,tone)+pixels(name,16,18,2.3 if mobile else 2.7,tone)
         for j,(key,value) in enumerate(rows):
-            y=69+j*29
-            card+=rect(17,y-9,5,5,ACCENTS[j%6])+label(key,32,y,17 if mobile else 19,ACCENTS[j%6] if i==3 else 'muted')
+            y=65+j*step
+            if i==0 and not value and key in WEEK_GROUPS:
+                card+=pixels(key,17,y-11,1.45,'aqua')
+                continue
+            room=cw-58-len(str(value))*(9 if mobile else 10)
+            size=min(17 if mobile else 19,room/max(1,len(str(key))*.62))
+            card+=rect(17,y-9,5,5,ACCENTS[j%6])+label(key,32,y,size,ACCENTS[j%6] if i==3 else 'muted')
             card+=label(value,cw-15,y,17 if mobile else 19,'ink','text-anchor="end"')
-        body+=group(card,f'translate({(i%2)*(cw+gap)} {(i//2)*ch})')
-    y=ch*2
+        body+=group(card,f'translate({(i%2)*(cw+gap)} {heights[0] if i>=2 else 0})')
+    y=sum(heights)
     body+=rect(0,y,w,178,'surface')+rect(0,y,w,2,'mintText')+pixels('Activity',18,y+17,2.6,'mintText')
     body+=group(graph(data,w-48,79),f'translate(24 {y+53})')+label(data['first'][5:],24,h-13,17,'muted')+label(data['last'][5:],w-24,h-13,17,'muted','text-anchor="end"')
     return w,h,body
@@ -132,7 +190,8 @@ def html_metrics(data):
     markup=''
     cards=get_cards(data)+[('Languages &amp; Tools',[(t,'') for t in TOOLS])]
     for i,(title,rows) in enumerate(cards):
-        items=''.join(f'<li><span>{escape(k)}</span><b>{escape(str(v))}</b></li>' for k,v in rows)
+        items=''.join(f'<li class="week-group">{escape(k)}</li>' if i==0 and not v and k in WEEK_GROUPS else
+                      f'<li><span>{escape(k)}</span><b>{escape(str(v))}</b></li>' for k,v in rows)
         markup+=f'<article class="metric" style="--accent:var(--{("aqua","violet","pink","gold")[i]})"><h2>{title}</h2><ul>{items}</ul></article>'
     chart=svg(1000,80,graph(data,1000,80),attrs='preserveAspectRatio="none" role="img" aria-label="Daily GitHub contributions"')
     return markup+f'<article class="metric activity" style="--accent:var(--mintText)"><h2>Activity</h2>{chart}<div class="axis"><span>{data["first"][5:]}</span><span>{data["last"][5:]}</span></div></article>'
@@ -159,10 +218,12 @@ def update_readme(projects):
     before,rest=readme.read_text().split('<!-- latest-project:start -->',1)
     section,tail=rest.split('<!-- latest-project:end -->',1)
     picture=re.search(r'<picture>.*?</picture>',section,re.S).group()
-    title='Latest project — '+projects[0]['title'] if projects else 'No recorded projects yet'
+    title=('Recent projects by last edit — '+', '.join(p['title'] for p in projects)
+           if projects else 'No recorded projects yet')
     picture=re.sub(r' alt="[^"]*"',lambda _:f' alt="{escape(title,quote=True)}"',picture)
     if projects:
-        picture=f'<a href="{escape(projects[0]["url"],quote=True)}">\n{picture}\n</a>'
+        links='\n'.join(f'<li><a href="{escape(p["url"],quote=True)}">{escape(p["title"])}</a></li>' for p in projects)
+        picture+=f'\n\n<details>\n<summary>Open a repository ({len(projects)})</summary>\n<ol>\n{links}\n</ol>\n</details>'
     text=before+'<!-- latest-project:start -->\n'+picture+'\n<!-- latest-project:end -->'+tail
     base=live_base()
     def image_url(match):
@@ -194,7 +255,7 @@ def build():
         games.append(svg(*board,attrs='role="img" aria-label="Pac-Man eats pellets on days with GitHub contributions"'))
         assets=[
             ('hero',artwork,"Hej's Workshop — HEJ / Saelin"),
-            ('projects',project_strip(projects,mobile),'Latest project — '+projects[0]['title'] if projects else 'Latest project'),
+            ('projects',project_strip(projects,mobile),'Recent projects by last edit'),
             ('metrics',metrics_art(data,mobile),'Weekly coding time, GitHub stats, languages, tools and activity'),
             ('pacman',board,'Pac-Man contribution calendar'),
         ]
@@ -215,6 +276,14 @@ def build():
         card=f'<a class="latest-project" href="{escape(featured["url"],quote=True)}" data-slug="{escape(featured["slug"],quote=True)}" data-edited="{escape(featured["edited"],quote=True)}">{content}</a>'
     else:
         card='<p class="latest-project">No recorded projects yet.</p>'
+    entries=[]
+    for i,p in enumerate(projects):
+        name=escape(p['url'].removeprefix('https://github.com/'),quote=True)
+        edited=escape(p['edited'],quote=True)
+        tone=ACCENTS[i%len(ACCENTS)]
+        entries.append(f'<button type="button" class="project-entry" data-name="{name}" data-edited="{edited}" '
+                       f'aria-pressed="{str(i==0).lower()}" style="--accent:var(--{tone})">'
+                       f'<span>{i+1:02}</span><strong>{escape(p["title"])}</strong></button>')
     templates=''.join(f'<template data-project="{escape(slug,quote=True)}">{project_content(title,desc,art)}</template>'
                       for slug,(title,desc,art) in TITLES.items())
     update_readme(projects)
@@ -234,7 +303,8 @@ def build():
     values=dict(CSS=css,LIVE_BASE=escape(live_base()),CALENDAR_REVISION=bundle['calendarRevision'],
                 LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text()+'\n'+(SRC/'live.js').read_text(),
                 HERO_W=heroes[0],HERO_M=heroes[1],PAC_W=games[0],PAC_M=games[1],
-                FEATURED=card,ART_TEMPLATES=templates,METRICS=html_metrics(data),
+                FEATURED=card,DIRECTORY=''.join(entries),POSITION=f'{1 if projects else 0:02} / {len(projects):02}',
+                ART_TEMPLATES=templates,METRICS=html_metrics(data),
                 **{key.upper():icon(key) for key in ICON})
     html=(SRC/'preview.html').read_text()
     for key,val in values.items(): html=html.replace('{{'+key+'}}',val)
