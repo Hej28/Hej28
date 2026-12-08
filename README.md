@@ -7,20 +7,20 @@
 
 <!-- latest-project:start -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=b7122a10af48" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=957793278bc2" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=9d1a7433ee8b" />
-  <img src="assets/workshop/projects.svg?v=8b005151fd58" width="100%" alt="Recent projects by last edit — Hej28, Chess Bot, Cybersecurity Little Warrior, Prescription Maker, Hej’s Prescription Maker, Hej’s Pets, PM2.5 Forecasting, Hej Coin, Midnight Academy, Nailong University" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=1cf42b1e0339" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=2f0913c5d71a" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=a859f16e20e3" />
+  <img src="assets/workshop/projects.svg?v=8c5c4bcfe4c6" width="100%" alt="Recent projects by last edit — Hej’s Prescription Maker, Hej28, Chess Bot, Cybersecurity Little Warrior, Prescription Maker, Hej’s Pets, PM2.5 Forecasting, Hej Coin, Midnight Academy, Nailong University" />
 </picture>
 
 <details>
 <summary>Open a repository (10)</summary>
 <ol>
+<li><a href="https://github.com/Hej28/Hejs-Prescription-Maker">Hej’s Prescription Maker</a></li>
 <li><a href="https://github.com/Hej28/Hej28">Hej28</a></li>
 <li><a href="https://github.com/Feion2/Chess-Bot_AI-Homework">Chess Bot</a></li>
 <li><a href="https://github.com/Hej28/cybersecurity-Little-Warrior">Cybersecurity Little Warrior</a></li>
 <li><a href="https://github.com/Hej28/Prescription-Maker">Prescription Maker</a></li>
-<li><a href="https://github.com/Hej28/Hejs-Prescription-Maker">Hej’s Prescription Maker</a></li>
 <li><a href="https://github.com/Hej28/Hejs-Pets">Hej’s Pets</a></li>
 <li><a href="https://github.com/jannataktar843408-crypto/pm25-category-forecasting">PM2.5 Forecasting</a></li>
 <li><a href="https://github.com/Hej28/Hej-Coin">Hej Coin</a></li>
@@ -31,15 +31,15 @@
 <!-- latest-project:end -->
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=798dbaca0f32" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=50aa69e7a0a7" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=907526b9d20e" />
-  <img src="assets/workshop/metrics.svg?v=e1b3f8767320" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=2d11702a0355" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=46a1ed65f0f2" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=2d9517b72ad3" />
+  <img src="assets/workshop/metrics.svg?v=eaaae0f7d600" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=e8a0289a7073" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=b1661de07c44" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=4867e8177c15" />
-  <img src="assets/workshop/pacman.svg?v=119c8275ee94" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=0d094910d27b" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=29a7c1f85c5a" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=c7450ba4b02f" />
+  <img src="assets/workshop/pacman.svg?v=6e377635d0a2" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
 </picture>
