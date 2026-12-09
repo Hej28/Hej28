@@ -20,23 +20,23 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 68.644
+      "pct": 68.6359
     },
     {
       "name": "HTML",
-      "pct": 16.851
+      "pct": 16.8608
     },
     {
       "name": "Python",
-      "pct": 7.5537
+      "pct": 7.5528
     },
     {
       "name": "Swift",
-      "pct": 5.6274
+      "pct": 5.6268
     },
     {
       "name": "JavaScript",
-      "pct": 0.9054
+      "pct": 0.9053
     },
     {
       "name": "CSS",
@@ -44,7 +44,7 @@
     },
     {
       "name": "PowerShell",
-      "pct": 0.0527
+      "pct": 0.0526
     },
     {
       "name": "Inno Setup",
@@ -135,7 +135,7 @@
   "weekly_state": "ready",
   "observed": {
     "weekly": "2026-12-09T03:07:18+08:00",
-    "account": "2026-12-09T03:07:18+08:00",
+    "account": "2026-12-09T12:06:54+08:00",
     "calendar": "2026-12-09T03:07:18+08:00",
     "projects": "2026-12-08T14:38:29+08:00"
   },
