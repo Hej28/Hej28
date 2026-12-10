@@ -20,11 +20,11 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 68.6359
+      "pct": 68.6358
     },
     {
       "name": "HTML",
-      "pct": 16.8608
+      "pct": 16.8609
     },
     {
       "name": "Python",
@@ -122,33 +122,49 @@
   ],
   "weekly": [
     {
+      "name": "HTML",
+      "time": "1 hr 27 mins",
+      "pct": 43.61315674784399
+    },
+    {
+      "name": "Markdown",
+      "time": "46 mins",
+      "pct": 23.31510381384601
+    },
+    {
       "name": "Other",
-      "time": "30 mins",
-      "pct": 97.88333871903468
+      "time": "46 mins",
+      "pct": 23.11376243957913
     },
     {
       "name": "Python",
-      "time": "<1 min",
-      "pct": 2.1166612809653182
+      "time": "20 mins",
+      "pct": 9.95797699873087
     }
   ],
   "weekly_state": "ready",
   "observed": {
-    "weekly": "2026-12-10T01:54:51+08:00",
-    "account": "2026-12-09T12:06:54+08:00",
+    "weekly": "2026-12-10T15:29:39+08:00",
+    "account": "2026-12-10T15:29:39+08:00",
     "calendar": "2026-12-10T01:54:51+08:00",
     "projects": "2026-12-08T14:38:29+08:00"
   },
   "weekly_details": {
-    "total": "30 mins",
-    "project_count": 4,
+    "total": "3 hrs 20 mins",
+    "project_count": 7,
     "editors": [
       {
         "name": "VS Code",
-        "text": "4 mins",
-        "percent": 14.86222372293013
+        "text": "9 mins",
+        "percent": 4.532653301486639
       }
     ],
-    "categories": []
+    "categories": [
+      {
+        "name": "Coding",
+        "text": "1 min",
+        "percent": 0.6624237409589069
+      }
+    ]
   }
 }
