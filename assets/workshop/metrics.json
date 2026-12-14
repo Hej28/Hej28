@@ -62,7 +62,7 @@
   "rank": "C",
   "calendar": {
     "from": "2026-01-01",
-    "to": "2026-12-13",
+    "to": "2026-12-14",
     "days": {
       "2026-10-11": 1,
       "2026-11-22": 22,
@@ -85,10 +85,9 @@
       "2026-12-05": 12
     }
   },
-  "first": "2026-11-13",
-  "last": "2026-12-13",
+  "first": "2026-11-14",
+  "last": "2026-12-14",
   "activity": [
-    0.0,
     0.0,
     0.0,
     0.4412,
@@ -118,54 +117,48 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
   ],
   "weekly": [
     {
       "name": "HTML",
-      "time": "1 hr 27 mins",
-      "pct": 45.742466098629436
+      "time": "1 hr 19 mins",
+      "pct": 49.47506169854698
     },
     {
       "name": "Markdown",
       "time": "46 mins",
-      "pct": 24.45340868025103
-    },
-    {
-      "name": "Other",
-      "time": "37 mins",
-      "pct": 19.35997351917019
+      "pct": 29.235035807159935
     },
     {
       "name": "Python",
-      "time": "20 mins",
-      "pct": 10.44415170194935
+      "time": "18 mins",
+      "pct": 11.246243548609757
+    },
+    {
+      "name": "Other",
+      "time": "16 mins",
+      "pct": 10.043658945683328
     }
   ],
   "weekly_state": "ready",
   "observed": {
-    "weekly": "2026-12-13T07:58:32+08:00",
+    "weekly": "2026-12-14T12:27:53+08:00",
     "account": "2026-12-13T21:12:36+08:00",
-    "calendar": "2026-12-13T07:58:32+08:00",
+    "calendar": "2026-12-14T12:27:53+08:00",
     "projects": "2026-12-08T14:38:29+08:00"
   },
   "weekly_details": {
-    "total": "3 hrs 11 mins",
-    "project_count": 7,
+    "total": "2 hrs 40 mins",
+    "project_count": 4,
     "editors": [
       {
         "name": "VS Code",
-        "text": "9 mins",
-        "percent": 4.753949391437778
+        "text": "3 mins",
+        "percent": 1.9773080010815134
       }
     ],
-    "categories": [
-      {
-        "name": "Coding",
-        "text": "1 min",
-        "percent": 0.6947650152665916
-      }
-    ]
-  },
-  "projects_source": "saved"
+    "categories": []
+  }
 }
