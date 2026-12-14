@@ -20,23 +20,23 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 68.6319
+      "pct": 68.6339
     },
     {
       "name": "HTML",
-      "pct": 16.8656
+      "pct": 16.8631
     },
     {
       "name": "Python",
-      "pct": 7.5524
+      "pct": 7.5526
     },
     {
       "name": "Swift",
-      "pct": 5.6265
+      "pct": 5.6266
     },
     {
       "name": "JavaScript",
-      "pct": 0.9052
+      "pct": 0.9053
     },
     {
       "name": "CSS",
@@ -62,7 +62,7 @@
   "rank": "C",
   "calendar": {
     "from": "2026-01-01",
-    "to": "2026-12-14",
+    "to": "2026-12-15",
     "days": {
       "2026-10-11": 1,
       "2026-11-22": 22,
@@ -85,10 +85,9 @@
       "2026-12-05": 12
     }
   },
-  "first": "2026-11-14",
-  "last": "2026-12-14",
+  "first": "2026-11-15",
+  "last": "2026-12-15",
   "activity": [
-    0.0,
     0.0,
     0.4412,
     0.2059,
@@ -118,45 +117,41 @@
     0.0,
     0.0,
     0.0,
+    0.0,
     0.0
   ],
   "weekly": [
     {
       "name": "HTML",
-      "time": "1 hr 19 mins",
-      "pct": 49.47506169854698
-    },
-    {
-      "name": "Markdown",
-      "time": "46 mins",
-      "pct": 29.235035807159935
+      "time": "1 hr 18 mins",
+      "pct": 80.23564690298146
     },
     {
       "name": "Python",
       "time": "18 mins",
-      "pct": 11.246243548609757
+      "pct": 18.513369451016356
     },
     {
       "name": "Other",
-      "time": "16 mins",
-      "pct": 10.043658945683328
+      "time": "1 min",
+      "pct": 1.2509836460021801
     }
   ],
   "weekly_state": "ready",
   "observed": {
-    "weekly": "2026-12-14T12:27:53+08:00",
-    "account": "2026-12-13T21:12:36+08:00",
-    "calendar": "2026-12-14T12:27:53+08:00",
+    "weekly": "2026-12-15T05:29:48+08:00",
+    "account": "2026-12-15T05:29:48+08:00",
+    "calendar": "2026-12-15T05:29:48+08:00",
     "projects": "2026-12-08T14:38:29+08:00"
   },
   "weekly_details": {
-    "total": "2 hrs 40 mins",
-    "project_count": 4,
+    "total": "1 hr 37 mins",
+    "project_count": 3,
     "editors": [
       {
         "name": "VS Code",
         "text": "3 mins",
-        "percent": 1.9773080010815134
+        "percent": 3.2550098514448362
       }
     ],
     "categories": []
