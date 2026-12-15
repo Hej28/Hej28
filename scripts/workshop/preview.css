@@ -51,20 +51,22 @@ h2{font:26px/1.1 Silkscreen,monospace;letter-spacing:-1.3px;margin:0}
 .project-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .project-position{color:var(--muted);font:14px Silkscreen,monospace;white-space:nowrap}
 .project-frame{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);background:var(--surface);border:var(--frame-border)}
-.directory{display:grid;grid-auto-rows:48px;align-content:start;align-self:start;max-height:300px;overflow:auto;padding:5px;scrollbar-width:thin}
+.directory{display:grid;grid-auto-rows:minmax(48px,1fr);align-content:start;align-self:stretch;max-height:340px;overflow:auto;padding:5px;scrollbar-width:thin}
 .project-entry{display:flex;align-items:center;gap:12px;padding:6px 9px;border:0;border-left:3px solid transparent;text-align:left;color:var(--accent);background:transparent;font:15px/1.15 Silkscreen,system-ui,sans-serif;cursor:pointer;min-width:0}
 .project-entry span{font-size:12px}.project-entry strong{font-weight:400;overflow-wrap:anywhere}
 .project-entry[aria-pressed="true"]{background:var(--panel);border-left-color:var(--accent)}
 .latest-project{grid-template-columns:1fr;align-content:center;border:0;border-left:1px solid var(--line);min-width:0}
 .latest-project .scene{grid-row:1}.latest-project .scene svg{height:clamp(145px,15vw,190px)}
 @media(max-width:700px){
- .project-frame{grid-template-columns:1fr}.directory{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:40px;max-height:130px}
+ .project-entry:last-child:nth-child(odd){grid-column:1/-1}
+ .project-frame{grid-template-columns:1fr}.directory{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(43px,auto);max-height:none}
  .latest-project{border-left:0;border-top:1px solid var(--line)}.project-entry{font-size:12px;gap:6px;padding:4px}.project-entry span{font-size:10px}
  .project-position{font-size:11px}.latest-project .scene svg{height:140px}
 }
 @media(min-width:701px) and (max-width:810px){
- .directory{grid-auto-rows:40px;max-height:250px}.latest-project .scene svg{height:128px}.latest-project .caption{padding:7px}
+ .project-entry{font-size:13px;gap:6px;padding:4px 5px}
+ .directory{grid-auto-rows:minmax(42px,1fr);max-height:270px}.latest-project .scene svg{height:128px}.latest-project .caption{padding:7px}
 }
 @media(max-width:360px){
- .directory{grid-auto-rows:36px;max-height:118px}.latest-project .scene svg{height:120px}
+ .directory{grid-auto-rows:minmax(40px,auto)}.latest-project .scene svg{height:120px}
 }

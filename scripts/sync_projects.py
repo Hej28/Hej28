@@ -9,7 +9,7 @@ import subprocess
 
 from build_workshop import build
 from update_profile import api, SNAPSHOT
-from workshop.project_activity import API, LOGIN, latest_projects, refresh_catalog
+from workshop.project_activity import API, LOGIN, is_project_edit, latest_projects, refresh_catalog
 
 
 def github_git():
@@ -49,8 +49,10 @@ def local_edits(roots, read):
             continue
         # --remotes excludes unpushed local work. Reduce the matches to one record per clone.
         rows = []
-        for line in run('log', '--remotes=origin', '--format=%aI%x09%ae').splitlines():
-            date, _, email = line.partition('\t')
+        for line in run('log', '--remotes=origin', '--format=%aI%x09%ae%x09%s').splitlines():
+            date, email, subject = line.split('\t',2)
+            if not is_project_edit(match[1],subject):
+                continue
             if email.casefold() in emails or github_email.fullmatch(email):
                 rows.append({'full_name':match[1], 'last_edited_at':date})
         if rows:

@@ -1,8 +1,11 @@
 """Illustrations keyed by the canonical GitHub repository name."""
 from .art import campus_scene, group, label, line, path, pet_scene, pixels, rect, spark, sprite
 from .visibility import public_label
+from .preuickbot import MOTION as TYPING_MOTION, preuickbot_scene
 
-MOTION = '''
+PROJECT_LIMIT = 5
+
+MOTION = TYPING_MOTION + '''
 @keyframes pet-hop{0%,65%,100%{transform:translate(0,0)}76%{transform:translate(-5px,-9px)}87%{transform:translate(-2px,-3px)}}
 @keyframes flag-wave{0%,100%{transform:scaleX(1) skewY(0)}50%{transform:scaleX(.72) skewY(-9deg)}}
 @keyframes coin-spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.14)}}
@@ -163,6 +166,7 @@ def midnight_scene():
 
 # These entries supply artwork only. The activity feed selects and orders the projects.
 TITLES = {
+    'hej28/humanizer-preuickbot': ('Preuickbot', 'A writing bot that learns how you phrase things, one example at a time.', preuickbot_scene),
     'feion2/chess-bot_ai-homework': ('Chess Bot', 'Play and replay chess games on a Godot board.', chess_scene),
     'hej28/cybersecurity-little-warrior': ('Cybersecurity Little Warrior', 'A game about staying safe online.', shield_scene),
     'hej28/prescription-maker': ('Prescription Maker', 'A prescription workspace with live print previews.', print_scene),

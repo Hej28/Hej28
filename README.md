@@ -7,15 +7,16 @@
 
 <!-- latest-project:start -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=1cf42b1e0339" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=2f0913c5d71a" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=a859f16e20e3" />
-  <img src="assets/workshop/projects.svg?v=8c5c4bcfe4c6" width="100%" alt="Recent projects by last edit — Hej’s Prescription Maker, Hej28, Chess Bot, Cybersecurity Little Warrior, Prescription Maker, Hej’s Pets, PM2.5 Forecasting, Hej Coin, Midnight Academy, Nailong University" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/projects-mobile-dark.svg?v=809594d96a61" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/projects-mobile.svg?v=50acc04305f6" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/projects-dark.svg?v=e2ca04f23352" />
+  <img src="assets/workshop/projects.svg?v=fdadab4217a2" width="100%" alt="Recent projects by last edit — Preuickbot, Hej’s Prescription Maker, Hej28, Chess Bot, Cybersecurity Little Warrior" />
 </picture>
 
 <details>
-<summary>Open a repository (10)</summary>
+<summary>Open a repository (11)</summary>
 <ol>
+<li><a href="https://github.com/Hej28/humanizer-preuickbot">Preuickbot</a></li>
 <li><a href="https://github.com/Hej28/Hejs-Prescription-Maker">Hej’s Prescription Maker</a></li>
 <li><a href="https://github.com/Hej28/Hej28">Hej28</a></li>
 <li><a href="https://github.com/Feion2/Chess-Bot_AI-Homework">Chess Bot</a></li>

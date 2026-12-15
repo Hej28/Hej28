@@ -9,8 +9,8 @@ from html import escape
 from pathlib import Path
 from workshop.art import THEMES, ENAMEL, GLYPHS, hero, color, group, label, line, path, pixels, rect
 
-from workshop.projects import MOTION, TITLES, display_project, public_projects
-from workshop.project_activity import latest_projects
+from workshop.projects import MOTION, TITLES, PROJECT_LIMIT, display_project, public_projects
+from workshop.project_activity import CAROUSEL_PREFIX, latest_projects
 from workshop.calendar_game import game
 from workshop.visibility import HIDDEN_LABEL_PATTERN, public_label, public_metrics
 
@@ -60,6 +60,7 @@ def display_type(title,x,y,size,c='ink'):
     return label(title,x,y+size*7,size*8,c,'font-weight="650"')
 
 def project_strip(projects,mobile):
+    projects=projects[:PROJECT_LIMIT]
     count=len(projects)
     w,h=(420,435) if mobile else (1120,374)
     body=rect(0,0,w,39,'page')+pixels('RECENT PROJECTS',12,10,2.2 if mobile else 2.9,'gold')
@@ -74,57 +75,54 @@ def project_strip(projects,mobile):
         scene_x,scene_y,scene_w,scene_h=split+12,50,w-split-24,204
         body+=rect(split,39,1,h-39,'line')
     # A single clock inside the image advances its directory, counter and artwork together.
-    # Each range has a static first frame for image viewers with reduced motion.
+    # The first project remains visible with reduced motion.
     rules=[MOTION]
-    def phase(name,first,length):
+    def phase(name,first):
         visible=int(first==0)
         rules.append(f'.{name}{{opacity:{visible}}}')
-        if length<count:
+        if count>1:
             duration=count*4
             offset=-4*((count-first)%count)
-            rules.append(f'@keyframes show-{name}{{0%{{opacity:1}}{100*length/count:.8f}%,100%{{opacity:0}}}}')
+            rules.append(f'@keyframes show-{name}{{0%{{opacity:1}}{100/count:.8f}%,100%{{opacity:0}}}}')
             rules.append(f'@media(prefers-reduced-motion:no-preference){{.{name}{{animation:show-{name} {duration}s steps(1,end) {offset}s infinite}}}}')
-    for first in range(0,count,6):
-        page_name=f'index-{first//6}'
-        batch=projects[first:first+6]
-        phase(page_name,first,len(batch))
-        entries=''
-        for slot,p in enumerate(batch):
-            i=first+slot
-            tone=ACCENTS[i%len(ACCENTS)]
-            x,y=(7+slot%2*204,45+slot//2*40) if mobile else (9,48+slot*52)
-            width,row_h=(200,37) if mobile else (split-19,46)
-            frame=f'project-{i}'
-            phase(frame,i,1)
-            highlight=rect(x,y,width,row_h,'panel')+rect(x,y,3,row_h,tone)
-            entries+=group(highlight,attrs=f'class="{frame}"')
-            entries+=pixels(f'{i+1:02}',x+8,y+row_h/2-5,1.35 if mobile else 1.7,tone)
-            font=1.65 if mobile else 2.25
-            tx=x+(32 if mobile else 46)
-            room=x+width-tx-6
-            lines=wrap(p['title'],width=int(room/(6*font)))
-            if len(lines)>2:
-                font*=.88
-                lines=wrap(p['title'],width=int(room/(6*font)),max_lines=2,placeholder='…')
-            for j,words in enumerate(lines):
-                top=y+row_h/2-3.5*font+(j-(len(lines)-1)/2)*(font*7+4)
-                entries+=display_type(words,tx,top,font,tone)
-            digits=f'{i+1:02} / {count:02}'
-            slide=pixels(digits,w-12-len(digits)*6*1.7,13,1.7,'muted')
-            if p['art']:
-                slide+=rect(scene_x,scene_y,scene_w,scene_h,'panel')
-                slide+=svg(400,207,p['art'](),attrs=f'x="{scene_x}" y="{scene_y}" width="{scene_w}" height="{scene_h}" preserveAspectRatio="xMidYMid meet"')
-            ty=scene_y+scene_h+12 if p['art'] else scene_y+scene_h/2
-            font=2.15 if mobile else 3
-            titles=wrap(p['title'],width=int((scene_w-14)/(6*font)),max_lines=2,placeholder='…')
-            for words in titles:
-                slide+=display_type(words,scene_x+5,ty,font,tone)
-                ty+=font*7+5
-            for words in wrap(p['description'],width=48 if mobile else 72,max_lines=2,placeholder='…'):
-                ty+=18 if mobile else 22
-                slide+=label(words,scene_x+5,ty,14 if mobile else 18,'muted')
-            body+=group(slide,attrs=f'class="{frame}" data-project="{escape(p["slug"],quote=True)}"')
-        body+=group(entries,attrs=f'class="{page_name}"')
+    entries=''
+    for i,p in enumerate(projects):
+        tone=ACCENTS[i%len(ACCENTS)]
+        x,y=(7+i%2*204,45+i//2*40) if mobile else (9,48+i*64)
+        width,row_h=(200,37) if mobile else (split-19,56)
+        if mobile and i==count-1 and count%2:
+            width=w-2*x
+        frame=f'project-{i}'
+        phase(frame,i)
+        highlight=rect(x,y,width,row_h,'panel')+rect(x,y,3,row_h,tone)
+        entries+=group(highlight,attrs=f'class="{frame}"')
+        entries+=pixels(f'{i+1:02}',x+8,y+row_h/2-5,1.35 if mobile else 1.7,tone)
+        font=1.65 if mobile else 2.25
+        tx=x+(32 if mobile else 46)
+        room=x+width-tx-6
+        lines=wrap(p['title'],width=int(room/(6*font)))
+        if len(lines)>2:
+            font*=.88
+            lines=wrap(p['title'],width=int(room/(6*font)),max_lines=2,placeholder='…')
+        for j,words in enumerate(lines):
+            top=y+row_h/2-3.5*font+(j-(len(lines)-1)/2)*(font*7+4)
+            entries+=display_type(words,tx,top,font,tone)
+        digits=f'{i+1:02} / {count:02}'
+        slide=pixels(digits,w-12-len(digits)*6*1.7,13,1.7,'muted')
+        if p['art']:
+            slide+=rect(scene_x,scene_y,scene_w,scene_h,'panel')
+            slide+=svg(400,207,p['art'](),attrs=f'x="{scene_x}" y="{scene_y}" width="{scene_w}" height="{scene_h}" preserveAspectRatio="xMidYMid meet"')
+        ty=scene_y+scene_h+12 if p['art'] else scene_y+scene_h/2
+        font=2.15 if mobile else 3
+        titles=wrap(p['title'],width=int((scene_w-14)/(6*font)),max_lines=2,placeholder='…')
+        for words in titles:
+            slide+=display_type(words,scene_x+5,ty,font,tone)
+            ty+=font*7+5
+        for words in wrap(p['description'],width=48 if mobile else 72,max_lines=2,placeholder='…'):
+            ty+=18 if mobile else 22
+            slide+=label(words,scene_x+5,ty,14 if mobile else 18,'muted')
+        body+=group(slide,attrs=f'class="{frame}" data-project="{escape(p["slug"],quote=True)}"')
+    body+=group(entries,attrs='class="index-0"')
     return w,h,'<style>'+''.join(rules)+'</style>'+body
 
 def get_cards(data):
@@ -216,7 +214,7 @@ def update_readme(projects):
     before,rest=readme.read_text().split('<!-- latest-project:start -->',1)
     section,tail=rest.split('<!-- latest-project:end -->',1)
     picture=re.search(r'<picture>.*?</picture>',section,re.S).group()
-    title=('Recent projects by last edit — '+', '.join(p['title'] for p in projects)
+    title=('Recent projects by last edit — '+', '.join(p['title'] for p in projects[:PROJECT_LIMIT])
            if projects else 'No recorded projects yet')
     picture=re.sub(r' alt="[^"]*"',lambda _:f' alt="{escape(title,quote=True)}"',picture)
     if projects:
@@ -243,7 +241,9 @@ def live_base():
 def build():
     data=json.loads((OUT/'metrics.json').read_text())
     catalog=public_projects(latest_projects(json.loads((OUT/'projects.json').read_text())))
-    projects=[display_project(repo) for repo in catalog]
+    # Keep the full archive in the expandable links and in the data feed.
+    archive=[display_project(repo) for repo in catalog]
+    projects=archive[:PROJECT_LIMIT]
     heroes=[]; games=[]
     for mobile in (False,True):
         suffix='-mobile' if mobile else ''
@@ -284,7 +284,7 @@ def build():
                        f'<span>{i+1:02}</span><strong>{escape(p["title"])}</strong></button>')
     templates=''.join(f'<template data-project="{escape(slug,quote=True)}">{project_content(title,desc,art)}</template>'
                       for slug,(title,desc,art) in TITLES.items() if public_label(title+' '+desc))
-    update_readme(projects)
+    update_readme(archive)
     def variables(mode):
         values=palette(mode)
         values['frame-border']='2px solid var(--ink)' if mode=='light' else '1px solid var(--line)'
@@ -298,10 +298,12 @@ def build():
               f'@media(prefers-color-scheme:dark){{:root:not([data-theme]){{{dark}}}}}')
     font=base64.b64encode((OUT/'type/Silkscreen-Regular.ttf').read_bytes()).decode()
     css=MOTION+(SRC/'preview.css').read_text().replace('{{FONT}}',font).replace('{{PALETTES}}',palettes)
+    preview_js=(SRC/'preview.js').read_text().replace('{{HIDDEN_LABEL_PATTERN}}',json.dumps(HIDDEN_LABEL_PATTERN))
+    preview_js=preview_js.replace('{{CAROUSEL_PREFIX}}',json.dumps(CAROUSEL_PREFIX))
     values=dict(CSS=css,LIVE_BASE=escape(live_base()),CALENDAR_REVISION=bundle['calendarRevision'],
-                LICENSE=(OUT/'type/OFL.txt').read_text(),JS=(SRC/'preview.js').read_text().replace('{{HIDDEN_LABEL_PATTERN}}',json.dumps(HIDDEN_LABEL_PATTERN))+'\n'+(SRC/'live.js').read_text(),
+                LICENSE=(OUT/'type/OFL.txt').read_text(),JS=preview_js+'\n'+(SRC/'live.js').read_text(),
                 HERO_W=heroes[0],HERO_M=heroes[1],PAC_W=games[0],PAC_M=games[1],
-                FEATURED=card,DIRECTORY=''.join(entries),POSITION=f'{1 if projects else 0:02} / {len(projects):02}',
+                FEATURED=card,PROJECT_LIMIT=str(PROJECT_LIMIT),DIRECTORY=''.join(entries),POSITION=f'{1 if projects else 0:02} / {len(projects):02}',
                 ART_TEMPLATES=templates,METRICS=html_metrics(data),
                 **{key.upper():icon(key) for key in ICON})
     html=(SRC/'preview.html').read_text()

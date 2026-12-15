@@ -16,16 +16,18 @@ function publicLabel(name) {
 }
 const artwork=new Map([...document.querySelectorAll('template[data-project]')].map(t=>[t.dataset.project,t]));
 const recentEdits = new Map();
-function noteEdit(fullName, date) {
+function noteEdit(fullName, date, message='') {
   if (typeof fullName !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(fullName)) return;
   const time = Date.parse(date);
   if (!Number.isFinite(time)) return;
   const key = fullName.toLowerCase();
+  if (key==='hej28/hej28' && message.startsWith({{CAROUSEL_PREFIX}})) return;
   if (!publicLabel(artwork.get(key)?.content.querySelector('.caption')?.textContent || fullName)) return;
   if (!recentEdits.has(key) || recentEdits.get(key).time < time) recentEdits.set(key, {fullName, time});
 }
 const projectSection=document.querySelector('.projects');
 const directory=projectSection.querySelector('.directory');
+const projectLimit=Number(projectSection.dataset.limit);
 for (const entry of directory.children) noteEdit(entry.dataset.name,entry.dataset.edited);
 const tones=['violet','aqua','gold','mintText','pink','peach'];
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,7 +70,7 @@ function showProject(index) {
 }
 function renderProjects() {
   const rows=[...recentEdits.values()].sort((a,b)=>b.time-a.time ||
-    (a.fullName.toLowerCase()<b.fullName.toLowerCase()?-1:1));
+    (a.fullName.toLowerCase()<b.fullName.toLowerCase()?-1:1)).slice(0,projectLimit);
   const same=ordered.length===rows.length && rows.every((r,i)=>r.fullName===ordered[i].fullName);
   ordered=rows;
   if (same) {
@@ -128,7 +130,7 @@ async function syncProjects() {
     await Promise.allSettled([...refs.values()].map(async ({name,branch}) => {
       const params = new URLSearchParams({author:'Hej28',sha:branch,per_page:'100'});
       const commits = await readJSON(api+'/repos/'+name+'/commits?'+params,signal);
-      for (const hit of commits) noteEdit(name,hit.commit.author.date);
+      for (const hit of commits) noteEdit(name,hit.commit.author.date,hit.commit.message);
     }));
   }
   async function releasedSnapshot() {
@@ -138,7 +140,7 @@ async function syncProjects() {
   await Promise.allSettled([
     releasedSnapshot(), pushedBranches(),
     search('commits','author:Hej28','author-date',
-      row=>noteEdit(row.repository.full_name,row.commit.author.date)),
+      row=>noteEdit(row.repository.full_name,row.commit.author.date,row.commit.message)),
     search('issues','is:pr author:Hej28','created',
       row=>noteEdit(row.repository_url.split('/repos/')[1],row.created_at))
   ]);

@@ -16,6 +16,26 @@ class TestProjectActivity(unittest.TestCase):
         self.assertEqual([r['full_name'] for r in latest_projects(rows)],
                          ['Other/p4','team/P4','Team/p7','Team/p6','Team/p5','Team/p3','Team/p2','Team/p1'])
 
+    def test_carousel_update_does_not_bump_its_own_profile(self):
+        def read(url):
+            path = urlsplit(url).path
+            if path == '/search/commits':
+                def hit(name, title, day):
+                    return {'repository': {'full_name': name}, 'commit': {
+                        'message': title, 'author': {'date': f'2026-12-{day}T12:00:00Z'}}}
+                return {'total_count': 3, 'items': [
+                    hit('Hej28/Hej28', 'chore(carousel): refresh the five projects', 13),
+                    hit('Hej28/demo', 'chore(carousel): add a demo', 12),
+                    hit('Hej28/Hej28', 'Build a new profile theme', 11)]}
+            if path == '/search/issues':
+                return {'total_count': 0, 'items': []}
+            if path == '/users/Hej28/events':
+                return []
+            self.fail(path)
+        rows = refresh_catalog([], read)
+        self.assertEqual(rows, [edit('Hej28/demo', '2026-12-12T12:00:00Z'),
+                                edit('Hej28/Hej28', '2026-12-11T12:00:00Z')])
+
     def test_auto_discovery_includes_team_prs_private_cache_and_feature_branches(self):
         def read(url):
             path, query = urlsplit(url).path, parse_qs(urlsplit(url).query)

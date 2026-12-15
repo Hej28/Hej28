@@ -9,6 +9,15 @@ API = 'https://api.github.com'
 REPO_NAME = re.compile(r'[\w.-]+/[\w.-]+', re.ASCII)
 
 
+# Updating the carousel itself should not move this profile ahead of the
+# projects it features. Other edits to the workshop still count as usual.
+CAROUSEL_PREFIX = 'chore(carousel):'
+
+
+def is_project_edit(name, subject):
+    return not (name.lower() == f'{LOGIN}/{LOGIN}'.lower() and subject.startswith(CAROUSEL_PREFIX))
+
+
 def latest_projects(records):
     latest = {}
     for row in records:
@@ -78,7 +87,9 @@ def refresh_catalog(previous, read, include_affiliations=False, since=None):
         records.append({'full_name': name, 'last_edited_at': when})
 
     for hit in search_edits(read,'commits',f'author:{LOGIN}','author-date','author-date',since):
-        record(hit['repository']['full_name'], hit['commit']['author']['date'])
+        name = hit['repository']['full_name']
+        if is_project_edit(name, hit['commit'].get('message', '')):
+            record(name, hit['commit']['author']['date'])
 
     for hit in search_edits(read,'issues',f'is:pr author:{LOGIN}','created','created',since):
         record(hit['repository_url'].split('/repos/', 1)[1], hit['created_at'])
@@ -109,6 +120,7 @@ def refresh_catalog(previous, read, include_affiliations=False, since=None):
         if since:
             query['since'] = since
         for hit in pages(read, f'/repos/{name}/commits', query, optional=True):
-            record(name, hit['commit']['author']['date'])
+            if is_project_edit(name, hit['commit'].get('message', '')):
+                record(name, hit['commit']['author']['date'])
 
     return latest_projects(records)

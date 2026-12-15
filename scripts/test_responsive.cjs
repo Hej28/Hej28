@@ -7,6 +7,7 @@ const { chromium, webkit } = require('playwright');
 const root = path.join(__dirname, '..');
 const pageURL = 'http://workshop.test/';
 const bundle = JSON.parse(fs.readFileSync(path.join(root, 'assets/workshop/live.json')));
+const recent = bundle.projects.slice(0,5);
 const viewports = [
   [320, 568], [568, 320], [390, 844], [844, 390], [430, 932],
   [600, 800], [700, 800], [701, 800], [768, 1024], [1024, 768],
@@ -55,14 +56,15 @@ async function checkRefresh(page) {
   await page.evaluate(sample=>{
     sample.cards[0][1].push(['Activity types',''],['AI Coding','1 hr'],['Codex Vscode','20 mins']);
     sample.projects.push({full_name:'example/Codex-CLI',last_edited_at:'2099-01-01T00:00:00Z'});
+    noteEdit('Hej28/Hej28','2099-01-02T00:00:00Z','chore(carousel): update the directory');
     applyBundle(sample);
   },bundle);
   assert.equal(await page.getByText('Codex Vscode',{exact:true}).count(),0);
   assert.equal(await page.getByText('AI Coding',{exact:true}).count(),0);
-  assert.equal(await entries.count(),bundle.projects.length);
-  assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.name)),bundle.projects.map(p=>p.full_name));
+  assert.equal(await entries.count(),recent.length);
+  assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.name)),recent.map(p=>p.full_name));
   await entries.last().click();
-  assert.equal(await page.locator('.latest-project').getAttribute('href'),'https://github.com/'+bundle.projects.at(-1).full_name);
+  assert.equal(await page.locator('.latest-project').getAttribute('href'),'https://github.com/'+recent.at(-1).full_name);
   await page.evaluate(() => {
     const date=new Date(Date.now()+86400000).toISOString();
     noteEdit('example/chess-new-without-art',date);
@@ -71,7 +73,7 @@ async function checkRefresh(page) {
   const latest=page.locator('.latest-project');
   assert.equal(await latest.locator('h3').innerText(),'chess-new-without-art');
   assert.equal(await latest.locator('.scene').count(),0,'Unillustrated repositories must not borrow another project’s art');
-  assert.equal(await entries.count(),bundle.projects.length+1);
+  assert.equal(await entries.count(),Math.min(recent.length+1,5));
   await page.mouse.move(0,0);
   await page.evaluate(()=>document.activeElement?.blur());
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -88,7 +90,7 @@ async function checkRefresh(page) {
 }
 
 async function checkNativeProjects(browser) {
-  const slugs=bundle.projects.map(p=>p.full_name.toLowerCase());
+  const slugs=recent.map(p=>p.full_name.toLowerCase());
   if (!slugs.length) return;
   const page=await browser.newPage({reducedMotion:'no-preference'});
   try {
@@ -111,7 +113,7 @@ async function checkNativeProjects(browser) {
       },slugs.length);
       for (const [i,[scenes,pages]] of observed.entries()) {
         assert.deepEqual(scenes,[slugs[i%slugs.length]]);
-        assert.deepEqual(pages,['index-'+Math.floor((i%slugs.length)/6)]);
+        assert.deepEqual(pages,['index-0']);
       }
       await page.emulateMedia({reducedMotion:'reduce'});
       assert.deepEqual(await frames.evaluateAll(els=>els.filter(el=>getComputedStyle(el).opacity==='1').map(el=>el.dataset.project)),slugs.slice(0,1));
