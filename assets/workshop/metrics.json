@@ -20,19 +20,19 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 66.6641
+      "pct": 66.6647
     },
     {
       "name": "HTML",
-      "pct": 17.5506
+      "pct": 17.5499
     },
     {
       "name": "Python",
-      "pct": 9.0189
+      "pct": 9.019
     },
     {
       "name": "Swift",
-      "pct": 5.4651
+      "pct": 5.4652
     },
     {
       "name": "JavaScript",
@@ -62,7 +62,7 @@
   "rank": "C",
   "calendar": {
     "from": "2026-01-01",
-    "to": "2026-12-16",
+    "to": "2026-12-17",
     "days": {
       "2026-10-11": 1,
       "2026-11-22": 22,
@@ -87,10 +87,9 @@
       "2026-12-05": 12
     }
   },
-  "first": "2026-11-16",
-  "last": "2026-12-16",
+  "first": "2026-11-17",
+  "last": "2026-12-17",
   "activity": [
-    0.4412,
     0.2059,
     0.0,
     0.0,
@@ -120,25 +119,20 @@
     0.0,
     0.0,
     0.0294,
-    0.0882
+    0.0882,
+    0.0
   ],
-  "weekly": [
-    {
-      "name": "Python",
-      "time": "9 mins",
-      "pct": 100.0
-    }
-  ],
-  "weekly_state": "ready",
+  "weekly": [],
+  "weekly_state": "empty",
   "observed": {
-    "weekly": "2026-12-16T03:43:35+08:00",
-    "account": "2026-12-16T15:29:50+08:00",
-    "calendar": "2026-12-16T15:29:50+08:00",
+    "weekly": "2026-12-17T02:20:32+08:00",
+    "account": "2026-12-17T02:20:32+08:00",
+    "calendar": "2026-12-17T02:20:32+08:00",
     "projects": "2026-12-16T15:29:50+08:00"
   },
   "weekly_details": {
-    "total": "9 mins",
-    "project_count": 2,
+    "total": "0 mins",
+    "project_count": 0,
     "editors": [],
     "categories": []
   }
