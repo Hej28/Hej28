@@ -20,11 +20,11 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 66.6675
+      "pct": 66.6676
     },
     {
       "name": "HTML",
-      "pct": 17.5464
+      "pct": 17.5463
     },
     {
       "name": "Python",
@@ -126,7 +126,7 @@
   "weekly_state": "empty",
   "observed": {
     "weekly": "2026-12-17T02:20:32+08:00",
-    "account": "2026-12-17T08:26:45+08:00",
+    "account": "2026-12-18T06:33:14+08:00",
     "calendar": "2026-12-18T02:41:18+08:00",
     "projects": "2026-12-16T15:29:50+08:00"
   },
