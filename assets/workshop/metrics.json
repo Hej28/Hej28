@@ -20,23 +20,23 @@
   "languages": [
     {
       "name": "Markdown",
-      "pct": 66.6676
+      "pct": 66.6735
     },
     {
       "name": "HTML",
-      "pct": 17.5463
+      "pct": 17.539
     },
     {
       "name": "Python",
-      "pct": 9.0194
+      "pct": 9.0202
     },
     {
       "name": "Swift",
-      "pct": 5.4654
+      "pct": 5.4659
     },
     {
       "name": "JavaScript",
-      "pct": 0.8894
+      "pct": 0.8895
     },
     {
       "name": "CSS",
@@ -126,7 +126,7 @@
   "weekly_state": "empty",
   "observed": {
     "weekly": "2026-12-17T02:20:32+08:00",
-    "account": "2026-12-18T06:33:14+08:00",
+    "account": "2026-12-19T06:43:06+08:00",
     "calendar": "2026-12-19T03:02:00+08:00",
     "projects": "2026-12-16T15:29:50+08:00"
   },
