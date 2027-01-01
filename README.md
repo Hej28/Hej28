@@ -32,15 +32,15 @@
 <!-- latest-project:end -->
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=27c6305a0d3a" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=89be669e9ce5" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=b33b5415ea14" />
-  <img src="assets/workshop/metrics.svg?v=aa062ecfb1d8" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=d650cfe1f433" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=b70e726e8eb5" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=d841e9fd2d66" />
+  <img src="assets/workshop/metrics.svg?v=eb475113d31c" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=ae8d44d0a194" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=2e2b00ae32d2" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=a34f7bb0fdd7" />
-  <img src="assets/workshop/pacman.svg?v=386ead8a59ea" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/pacman-mobile-dark.svg?v=d9ca1bfd5b70" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/pacman-mobile.svg?v=3238a730ffbe" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/pacman-dark.svg?v=c1246ddfea79" />
+  <img src="assets/workshop/pacman.svg?v=694192fdb7a8" width="100%" alt="Pac-Man — the last six months of GitHub contributions" />
 </picture>
