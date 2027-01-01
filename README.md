@@ -32,10 +32,10 @@
 <!-- latest-project:end -->
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=c7854f28c084" />
-  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=69f7981e1f38" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=a3c4b86707c3" />
-  <img src="assets/workshop/metrics.svg?v=a7f1cd2d3dcf" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/workshop/metrics-mobile-dark.svg?v=27c6305a0d3a" />
+  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/workshop/metrics-mobile.svg?v=89be669e9ce5" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workshop/metrics-dark.svg?v=b33b5415ea14" />
+  <img src="assets/workshop/metrics.svg?v=aa062ecfb1d8" width="100%" alt="Weekly coding time, GitHub stats, languages, tools and activity" />
 </picture>
 
 <picture>
